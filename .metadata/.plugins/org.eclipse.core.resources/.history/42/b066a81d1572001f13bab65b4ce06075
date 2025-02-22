@@ -1,0 +1,20 @@
+package com.pratham.Repositpry;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import com.pratham.Model.User;
+
+@Repository
+public interface LoginRepository extends CrudRepository<User,Long>{
+
+	 @Query(value = "SELECT * FROM users WHERE mobile=?",nativeQuery = true)
+     public User findByMobile(String mobile);
+	 @Query(value = "SELECT * FROM users WHERE parent=?",nativeQuery = true)
+     public List<User> findByVendorid(String vendorid);
+	 @Query(value = "SELECT * FROM users WHERE id=?",nativeQuery = true)
+     public List<User> findByUserId(String UserId);
+}

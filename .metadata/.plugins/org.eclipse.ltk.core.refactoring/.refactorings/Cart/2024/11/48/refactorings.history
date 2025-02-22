@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename compilation unit &apos;com.pratham.cart.Repository.CartItemRepository.java&apos; to &apos;CartRepository.java&apos;&#x0D;&#x0A;- Original project: &apos;Cart&apos;&#x0D;&#x0A;- Original element: &apos;com.pratham.cart.Repository.CartItemRepository.java&apos;&#x0D;&#x0A;- Renamed element: &apos;com.pratham.cart.Repository.CartRepository.java&apos;" description="Rename compilation unit &apos;CartItemRepository.java&apos;" flags="2" id="org.eclipse.jdt.ui.rename.compilationunit" input="/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.pratham.cart.Repository{CartItemRepository.java" name="CartRepository.java" references="false" stamp="1732787422777" version="1.0"/>
+</session>

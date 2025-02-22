@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Copy 0 elements to &apos;Product/src/main/java/com.pratham.product.Entity&apos;&#x0D;&#x0A;- Destination element: &apos;Product/src/main/java/com.pratham.product.Entity&apos;" description="Copy compilation units" destination="=Product/src\/main\/java=/optional=/true=/=/maven.pomderived=/true=/&lt;com.pratham.product.Entity" files="0" flags="589830" folders="0" id="org.eclipse.jdt.ui.copy" policy="org.eclipse.jdt.ui.copyResources" stamp="1735109349506" units="0" version="1.0"/>
+</session>

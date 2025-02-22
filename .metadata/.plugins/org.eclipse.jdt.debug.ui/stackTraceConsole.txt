@@ -1,0 +1,12 @@
+@PostMapping("create")
+		public ResponseEntity<Category> createCategory(@RequestBody Category category){
+			
+			try {
+				Category cat=categoryService.CreateCategory(category);
+				return new ResponseEntity<>(cat,HttpStatus.CREATED);
+				
+			}catch(Exception e) {
+				return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
+			}
+			
+		}

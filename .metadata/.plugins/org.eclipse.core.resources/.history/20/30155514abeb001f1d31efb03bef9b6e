@@ -1,0 +1,165 @@
+package com.pratham.Service;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.pratham.ApiResponse.ApiResponse;
+import com.pratham.ApiResponse.SmsResponse;
+import com.pratham.Model.Supiler;
+import com.pratham.Model.User;
+import com.pratham.Repositpry.LoginRepository;
+import com.pratham.Repositpry.SupilerRepository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+public class UserService {
+	
+	private final boolean STATUS_PASS=true;
+	private final boolean STATUS_FAIL=false;
+	private final String STATUS_PASS_MESSAGE="USER CREATED";
+	private final String STATUS_FAIL_MESSAGE="USER NOT CREATED";
+	private static final String GET_EMPLOYEES_ENDPOINT_URL = "curl --location 'https://2factor.in/API/V1/XXXX-XXXX-XXXX-XXXX-XXXX/SMS/+919999999999/AUTOGEN2/OTP1'";
+	
+	@Autowired
+	private LoginRepository userRepository;
+	
+	@Autowired
+	private SupilerRepository supilerRepository;
+	@Autowired
+	RestTemplate restTemplate;
+    private static final String API_URL = "https://2factor.in/API/R1/";
+    private static final String API_KEY = "58b2ebbc-e6b5-11ef-8b17-0200cd936042";
+	@Transactional
+	public ApiResponse  CreateUser(User user) {
+		ApiResponse apiResponse=new ApiResponse();
+		Map<String,Object> responseData=new HashMap<String,Object>();
+		
+		if(user!=null) {
+			
+			User usersave=userRepository.save(user);
+			
+		
+			responseData.put("data", usersave);
+			apiResponse.setData(responseData);
+			apiResponse.setMessage(STATUS_PASS_MESSAGE);
+			apiResponse.setStatus(STATUS_PASS);
+			
+		}else {
+			apiResponse.setMessage(STATUS_FAIL_MESSAGE);
+			apiResponse.setStatus(STATUS_FAIL);
+		}
+				return apiResponse;
+		
+		
+	}
+	
+	public List<User> getAllUser(){
+		ApiResponse apiResponse=new ApiResponse();
+		Map<String,Object> data=new HashMap<String,Object>();
+		List<User> userlist=(List<User>) userRepository.findAll();
+		
+		return userlist;
+	}
+	
+	public List<User> getUserList(String userid){
+		return userRepository.findByUserId(userid);
+	}
+	public ApiResponse findByMobile(String mobile) {
+		ApiResponse apiResponse=new ApiResponse();
+		SmsResponse sms;
+		Map<String,Object> data=new HashMap<String,Object>();
+		if(mobile.length()==10) {
+			Optional<User> user=userRepository.findByMobile(mobile);
+			if(user.isPresent()) {
+				User user1=user.get();
+				if(user1.getStatus().equals("Active")) {
+				 sms=	getOtp("+91"+mobile);
+				user1.setLastLogin(LocalDateTime.now());
+			
+				userRepository.save(user1);
+				List<Supiler> supiler=supilerRepository.getAllSupilerByUser(user1.getId());
+				if(supiler.size()>0) {
+					user.get().setSupiler(supiler);
+				}
+				data.put("login", user.get());
+				apiResponse.setData(data);
+				apiResponse.setOtp(sms.getOTP());
+				apiResponse.setMessage(STATUS_PASS_MESSAGE);
+				apiResponse.setStatus(STATUS_PASS);
+				}else {
+					apiResponse.setMessage("User Has been InActive Please connect to Admin");
+					apiResponse.setStatus(STATUS_PASS);
+				}
+			}else {
+				apiResponse.setMessage(STATUS_FAIL_MESSAGE);
+				apiResponse.setStatus(STATUS_FAIL);
+			}
+		}else {
+			apiResponse.setMessage("Invalid Mobile Number");
+			apiResponse.setStatus(STATUS_FAIL);
+	
+		}
+		 
+		
+		return apiResponse;
+	}
+	
+	public SmsResponse getOtp(String mobileno) {
+		String url="https://2factor.in/API/V1/58b2ebbc-e6b5-11ef-8b17-0200cd936042/SMS/"+mobileno+"/AUTOGEN2/OTP1";
+		SmsResponse s=new SmsResponse();
+		SmsResponse sms = restTemplate.getForObject(
+				url, SmsResponse.class);
+		return sms;
+	}
+
+	
+	public Optional<User> getbyuser(Long id) {
+		
+		return userRepository.findById(id);
+	}
+	public List<User> getIdByVendor(String vendorid){
+		
+		return userRepository.findByVendorid(vendorid);
+	}
+	public Optional<User> getbyAdharCard(String adharcard) {
+	
+		return userRepository.findByAdharCard(adharcard);
+		
+	}
+	public Optional<User> getbyRegisterTypeValue(String registertypevalue) {
+		
+		return 	userRepository.findByregistertypevalue(registertypevalue);
+		
+	}
+	
+	  public void sendOtp(String mobileNumber) {
+		  HttpHeaders headers = new HttpHeaders();
+	        headers.setContentType(MediaType.TEXT_PLAIN);
+	        headers.setAccept(Collections.singletonList(MediaType.TEXT_PLAIN));
+
+	        // Setting request body
+	        String requestBody = "module=TRANS_SMS&apikey=" + API_KEY +
+	                "&to=91XXXXXXXXXX,91YYYYYYYYYY&from=HEADER&msg=DLT Approved Message Text Goes Here";
+
+	        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+
+	        // Sending POST request
+	        ResponseEntity<String> response = restTemplate.exchange(
+	                API_URL, HttpMethod.POST, requestEntity, String.class);
+
+	        // Printing response
+	        System.out.println("Response: " + response.getBody());
+	    }
+	
+}
