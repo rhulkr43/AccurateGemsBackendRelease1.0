@@ -1,6 +1,7 @@
 package com.pratham.ApiResponse;
 
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import org.springframework.stereotype.Component;
 
@@ -36,6 +37,7 @@ public class ApiResponse {
 	public void setData(Map<String, Object> data) {
 		this.data = data;
 	}
+	
 	
 
 }

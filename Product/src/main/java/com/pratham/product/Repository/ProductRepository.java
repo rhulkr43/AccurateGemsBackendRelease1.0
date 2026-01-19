@@ -7,4 +7,8 @@ import com.pratham.product.Entity.Product;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
+	
+	
+	
 }
+

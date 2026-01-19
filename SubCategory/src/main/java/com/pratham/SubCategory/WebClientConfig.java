@@ -1,0 +1,20 @@
+package com.pratham.SubCategory;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.WebClient;
+
+@Configuration
+public class WebClientConfig {
+
+	@Value("${CATEGORY_URL}")
+	private String CATEGORY_URL;
+	
+	   @Bean
+	    public WebClient webClient() {
+	        return WebClient.builder()
+	                .baseUrl(CATEGORY_URL) // your API base URL
+	                .build();
+	    }	
+}

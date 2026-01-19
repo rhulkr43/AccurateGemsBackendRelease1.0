@@ -11,8 +11,15 @@ public class Order {
     private int productuserId;
     private int totalquantity;
     private int userId;
+    private String tempproductId;
     
 
+	public String getTempproductId() {
+		return tempproductId;
+	}
+	public void setTempproductId(String tempproductId) {
+		this.tempproductId = tempproductId;
+	}
 	public String getOrderType() {
 		return orderType;
 	}

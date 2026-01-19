@@ -1,6 +1,7 @@
 package com.pratham.order.Entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -29,9 +30,9 @@ public class Order {
     private String orderType;
   @Column(name = "order_date", nullable = false)
     private LocalDateTime createdDate = LocalDateTime.now();
-   @OneToMany(cascade = {CascadeType.ALL}, orphanRemoval = false)
-    @JoinColumn(name = "order_id", nullable = false)
-    private List<OrderItem> orderItems;
+
+   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+   private List<OrderItem> orderItems = new ArrayList<>();
    @Column(name="user_id")
     private long userId;
    @Transient
@@ -42,10 +43,75 @@ public class Order {
    private LocalDateTime approvedDate;
    @Column(name="approver_comment")
    private String approverComment;
-   
-    public String getApproverComment() {
+   private String tempproductId;
+   private String tempadminprice;
+   private String tempadminStatus = "Approved";
+   private String totalpriceuser;
+   private String paymentstatus="Pending";
+   private LocalDateTime tempadminDate=LocalDateTime.now();
+   public String getTotalpriceuser() {
+	return totalpriceuser;
+}
+
+
+public void setTotalpriceuser(String totalpriceuser) {
+	this.totalpriceuser = totalpriceuser;
+}
+
+
+	public String getPaymentstatus() {
+	return paymentstatus;
+}
+
+
+public void setPaymentstatus(String paymentstatus) {
+	this.paymentstatus = paymentstatus;
+}
+
+
+	public String getTempadminprice() {
+	return tempadminprice;
+}
+
+
+public void setTempadminprice(String tempadminprice) {
+	this.tempadminprice = tempadminprice;
+}
+
+
+	public String getApproverComment() {
 	return approverComment;
 }
+
+
+public String getTempadminStatus() {
+		return tempadminStatus;
+	}
+
+
+	public void setTempadminStatus(String tempadminStatus) {
+		this.tempadminStatus = tempadminStatus;
+	}
+
+
+	public LocalDateTime getTempadminDate() {
+		return tempadminDate;
+	}
+
+
+	public void setTempadminDate(LocalDateTime tempadminDate) {
+		this.tempadminDate = tempadminDate;
+	}
+
+
+public String getTempproductId() {
+		return tempproductId;
+	}
+
+
+	public void setTempproductId(String tempproductId) {
+		this.tempproductId = tempproductId;
+	}
 
 
 public void setApproverComment(String approverComment) {
@@ -88,7 +154,12 @@ public void setRequestor(User requestor) {
     private String comment;
     private int approvaldays;
     private int totalquantity;
-    
+    @Transient
+    private String totalprice;
+    @Transient
+    private String remaningamount;
+    @Transient
+    private String payamount;
     private String fullname;
     private String address;
     private String paymenttype;
@@ -101,6 +172,36 @@ public void setRequestor(User requestor) {
 
 	public void setPhoneNumber(String phoneNumber) {
 		this.phoneNumber = phoneNumber;
+	}
+
+
+public String getTotalprice() {
+		return totalprice;
+	}
+
+
+	public void setTotalprice(String totalprice) {
+		this.totalprice = totalprice;
+	}
+
+
+	public String getRemaningamount() {
+		return remaningamount;
+	}
+
+
+	public void setRemaningamount(String remaningamount) {
+		this.remaningamount = remaningamount;
+	}
+
+
+	public String getPayamount() {
+		return payamount;
+	}
+
+
+	public void setPayamount(String payamount) {
+		this.payamount = payamount;
 	}
 
 

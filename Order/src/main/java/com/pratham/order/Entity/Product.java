@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "products")
@@ -34,16 +35,12 @@ public class Product {
 	private String type;
 	@Column(name = "productname")
 	private String productname;
-	
 	@Column(name = "mukhi")
 	private String mukhi;
-	
 	@Column(name = "kalamani")
 	private String kalamani;
-	
 	@Column(name = "kalamaniless")
 	private String kalamaniless;
-	
 	@Column(name = "ad")
 	private String ad;
 	
@@ -54,19 +51,18 @@ public class Product {
 	
 	@Column(name = "adless")
 	private String adless;
-	
 	@Column(name = "mmsize")
 	private String mmsize;
-	
 	@Column(name = "pweight")
 	private String pweight;
-	
 	@Column(name = "netweight")
 	private String netweight;
 	@Column(name = "netweightless")
 	private String netweightless;
 	@Column(name = "price")
 	private String price;
+	@Transient
+	private String tempadminprice;
 	@Column(name = "totalexpance")
 	private String totalexpance;
 	@Column(name = "quntity")
@@ -75,7 +71,6 @@ public class Product {
 	private String expance;
 	@Column(name = "expanceless")
 	private String expanceless;
-	
 	@Column(name = "psize")
 	private String psize;
 	@Column(name = "psizevalue")
@@ -86,36 +81,39 @@ public class Product {
 	private String cat;
 	@Column(name = "cat1")
 	private String cat1;
-	
 	@Column(name = "cat2")
 	private String cat2;
 	@Column(name = "carat")
 	private String carat;
-
 	@Column(name = "carat_price")
 	private String caratPrice;
 	@Column(name = "gold")
 	private String touch;
-	
 	@Column(name = "product_type")
 	private String product_type;
-	
 	@Column(name = "cut")
 	private String cut;
 	@Column(name = "Fluorescence")
 	private String Fluorescence;
 	@Column(name = "making")
 	private String making;
-	
+	private String  adminprice;
 	@Column(name = "totalamount")
 	private String totalamount;
 	@Column(name = "isapproval")
 	private String isapproval;
-	
 	@Column(name = "itemtype")
 	private String itemtype;
 	public String getPtypeValue() {
 		return ptypeValue;
+	}
+
+	public String getTempadminprice() {
+		return tempadminprice;
+	}
+
+	public void setTempadminprice(String tempadminprice) {
+		this.tempadminprice = tempadminprice;
 	}
 
 	public void setPtypeValue(String ptypeValue) {
@@ -128,6 +126,14 @@ public class Product {
 
 	public void setShape(String shape) {
 		this.shape = shape;
+	}
+
+	public String getAdminprice() {
+		return adminprice;
+	}
+
+	public void setAdminprice(String adminprice) {
+		this.adminprice = adminprice;
 	}
 
 	@Column(name = "enhancement")

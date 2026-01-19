@@ -10,8 +10,18 @@ public class ProductDetails {
     private String productName;
     private ProductOwner productowner;
     private String productuserId;
+    private String tempProductId;
+    
     private int quantity;
     private int userId;
+    
+    
+	public String getTempProductId() {
+		return tempProductId;
+	}
+	public void setTempProductId(String tempProductId) {
+		this.tempProductId = tempProductId;
+	}
 	public int getId() {
 		return id;
 	}

@@ -23,11 +23,74 @@ public class OrderReturn {
     private long userId;
     private String status;
     public String orderNumber;
+    public Long tempAdminUser;
+    private String tempApproval="Approved";
+    private String adminApproval="Approved";
+    private Long adminId;
+    private LocalDateTime adminApprovalDate=LocalDateTime.now();
+     
+    private LocalDateTime tempApprovalDate=LocalDateTime.now();
     private LocalDateTime datereturn=LocalDateTime.now();
     @Transient
     private String total;
+    @Transient
+    private String order1;
     
-    public String getTotal() {
+    @Transient
+    private User adminUser;
+    
+    
+    
+    
+    public String getAdminApproval() {
+		return adminApproval;
+	}
+	public void setAdminApproval(String adminApproval) {
+		this.adminApproval = adminApproval;
+	}
+	public Long getAdminId() {
+		return adminId;
+	}
+	public void setAdminId(Long adminId) {
+		this.adminId = adminId;
+	}
+	public LocalDateTime getAdminApprovalDate() {
+		return adminApprovalDate;
+	}
+	public void setAdminApprovalDate(LocalDateTime adminApprovalDate) {
+		this.adminApprovalDate = adminApprovalDate;
+	}
+	public String getTempApproval() {
+		return tempApproval;
+	}
+	public void setTempApproval(String tempApproval) {
+		this.tempApproval = tempApproval;
+	}
+	public LocalDateTime getTempApprovalDate() {
+		return tempApprovalDate;
+	}
+	public void setTempApprovalDate(LocalDateTime tempApprovalDate) {
+		this.tempApprovalDate = tempApprovalDate;
+	}
+	public User getAdminUser() {
+		return adminUser;
+	}
+	public void setAdminUser(User adminUser) {
+		this.adminUser = adminUser;
+	}
+	public String getOrder1() {
+		return order1;
+	}
+	public void setOrder1(String order1) {
+		this.order1 = order1;
+	}
+	public Long getTempAdminUser() {
+		return tempAdminUser;
+	}
+	public void setTempAdminUser(Long tempAdminUser) {
+		this.tempAdminUser = tempAdminUser;
+	}
+	public String getTotal() {
 		return total;
 	}
 	public void setTotal(String total) {

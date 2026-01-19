@@ -2,6 +2,10 @@
 <section name="Workbench">
 	<section name="MavenProjectImportWizardPage">
 		<list key="rootDirectory">
+			<item value="E:\D\RAHUL SINGH 27072024\GEMESTONE API\LoginPanel\Product"/>
+			<item value="E:\D\RAHUL SINGH 27072024\accurategemsApiGatways"/>
+			<item value="E:\D\RAHUL SINGH 27072024\ApiGatways"/>
+			<item value="D:\RAHUL SINGH 27072024\GEMESTONE API\LoginPanel\apigatway"/>
 			<item value="D:\GEMESTONE API\LoginPanel\Login"/>
 		</list>
 		<list key="projectNameTemplate">

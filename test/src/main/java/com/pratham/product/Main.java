@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class Main {
 	
 	@GetMapping("/something")
-	public ResponseEntity<String> handle(HttpEntity<byte[]> requestEntity) throws UnsupportedEncodingException {
+	public ResponseEntity<S			tring> handle(HttpEntity<byte[]> requestEntity) throws UnsupportedEncodingException {
 	    String requestHeader = requestEntity.getHeaders().getFirst("MyRequestHeader");
 	    byte[] requestBody = requestEntity.getBody();
 	    HttpHeaders responseHeaders = new HttpHeaders();

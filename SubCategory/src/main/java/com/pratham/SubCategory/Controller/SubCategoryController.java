@@ -1,75 +1,74 @@
 package com.pratham.SubCategory.Controller;
 
-import java.util.List;
-
-import org.apache.el.stream.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import com.pratham.SubCategory.Service.*;
+import org.springframework.web.bind.annotation.*;
+
 import com.pratham.SubCategory.Model.SubCategory;
+import com.pratham.SubCategory.Service.SubCategoryService;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:9002")
+@CrossOrigin(origins = "*") // optional
 @RequestMapping("/api/subcategory")
 public class SubCategoryController {
-	@Autowired
-	private  SubCategoryService SubCategoryService;
-	
-	@GetMapping
-	public ResponseEntity<List<SubCategory>> getAllSubCategory(){
-		
-	try {
-		List<SubCategory> shape=SubCategoryService.getAllCategory();
-		return new ResponseEntity<>(shape,HttpStatus.OK);
-	}catch(Exception e) {
-		return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-	}
-	}
-	
-	@PostMapping
-	public ResponseEntity<SubCategory> Create(@RequestBody SubCategory SubCategory){
-	try {
-		SubCategory sub=SubCategoryService.createSubCategory(SubCategory);
-		return new ResponseEntity<>(sub,HttpStatus.OK);
-	}catch(Exception e) {
-		return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-	}
-	}
-	
-	@GetMapping("getByCatId/{id}")
-	public ResponseEntity<List<SubCategory>> getAllCategorySubCategory(@PathVariable("id") Long id){
-		try {
-			List<SubCategory> shape=SubCategoryService.getByCategoryId(id);
-			return new ResponseEntity<>(shape,HttpStatus.OK);
-		}catch(Exception e) {
-			return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		}
-	@GetMapping("getByCatIdName/{id}")
-	public ResponseEntity<List<SubCategory>> getAllCategorySubCategoryByCatName(@PathVariable("catName") Long catName){
-		try {
-			List<SubCategory> shape=SubCategoryService.getByCategoryIdName(catName);
-			return new ResponseEntity<>(shape,HttpStatus.OK);
-		}catch(Exception e) {
-			return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		}
-	@GetMapping("id/{id}")
-	public ResponseEntity<SubCategory> getAllSubCategory(@PathVariable("id") Long id){
-		try {
-			 SubCategory shape=SubCategoryService.getCategory(id);
-			
-			return new ResponseEntity<>(shape,HttpStatus.OK);
-		}catch(Exception e) {
-			return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		}
+
+    @Autowired
+    private SubCategoryService subCategoryService;
+
+    // Get all subcategories
+    @GetMapping
+    public Mono<ResponseEntity<Flux<SubCategory>>> getAllSubCategory() {
+        Flux<SubCategory> subCategories = subCategoryService.getAllCategory();
+        return Mono.just(subCategories)
+                .map(list -> ResponseEntity.ok(list))
+                .defaultIfEmpty(ResponseEntity.notFound().build());
+    }
+
+    // Create SubCategory
+    @PostMapping
+    public Mono<ResponseEntity<SubCategory>> create(@RequestBody SubCategory subCategory) {
+        return subCategoryService.createSubCategory(subCategory)
+                .map(cat -> ResponseEntity.status(HttpStatus.CREATED).body(cat))
+                .onErrorResume(e -> Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()));
+    }
+
+    // Update SubCategory
+    @PutMapping
+    public Mono<ResponseEntity<SubCategory>> update(@RequestBody SubCategory subCategory) {
+        return subCategoryService.updateSubCategory(subCategory)
+                .map(cat -> ResponseEntity.ok(cat))
+                .defaultIfEmpty(ResponseEntity.notFound().build())
+                .onErrorResume(e -> Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()));
+    }
+
+    // Get by Category ID
+    @GetMapping("getByCatId/{id}")
+    public Mono<ResponseEntity<Flux<SubCategory>>> getByCategoryId(@PathVariable("id") Long id) {
+        Flux<SubCategory> subCategories = subCategoryService.getByCategoryId(id);
+        return Mono.just(subCategories)
+                .map(list -> ResponseEntity.ok(list))
+                .defaultIfEmpty(ResponseEntity.notFound().build());
+    }
+
+    // Get by Category Name
+    @GetMapping("getByCatIdName/{catName}")
+    public Mono<ResponseEntity<Flux<SubCategory>>> getByCategoryName(@PathVariable("catName") String catName) {
+        Flux<SubCategory> subCategories = subCategoryService.getByCategoryIdName(catName);
+        return Mono.just(subCategories)
+                .map(list -> ResponseEntity.ok(list))
+                .defaultIfEmpty(ResponseEntity.notFound().build());
+    }
+
+    // Get by SubCategory ID
+    @GetMapping("id/{id}")
+    public Mono<ResponseEntity<SubCategory>> getById(@PathVariable("id") Long id) {
+        return subCategoryService.getCategory(id)
+                .map(cat -> ResponseEntity.ok(cat))
+                .defaultIfEmpty(ResponseEntity.notFound().build())
+                .onErrorResume(e -> Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build()));
+    }
 }

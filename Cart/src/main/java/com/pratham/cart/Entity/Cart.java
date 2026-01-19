@@ -22,12 +22,19 @@ public class Cart {
 	    private long userId;
 	    private String  productImage;
 	    private String productuserId;
+	    private String tempProductId;
 	    
 	    @Transient 
 	    private User productowner;
 	    @Transient 
 	    private Product product;
 	    
+		public String getTempProductId() {
+			return tempProductId;
+		}
+		public void setTempProductId(String tempProductId) {
+			this.tempProductId = tempProductId;
+		}
 		public User getProductowner() {
 			return productowner;
 		}

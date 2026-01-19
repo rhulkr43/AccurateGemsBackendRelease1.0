@@ -1,6 +1,7 @@
 package com.pratham.SubsubCategory.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,20 @@ public class SubSubCategoryService {
 
 	
 	public SubSubCategory create(SubSubCategory subSubCategory) {
-		return subSubCategoryRepository.save(subSubCategory);
+		Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
+		if(subsub.isPresent()) {
+			SubSubCategory sub=subsub.get();
+			sub.setCatId(subSubCategory.getCatId());
+			sub.setSubcatId(subSubCategory.getSubcatId());
+			sub.setCatName(subSubCategory.getCatName());
+			sub.setSubcatName(subSubCategory.getSubcatName());
+			sub.setName(subSubCategory.getName());
+			return subSubCategoryRepository.save(sub);
+			
+		}else {
+			return subSubCategoryRepository.save(subSubCategory);
+			
+		}
 	}
 	
 	public List<SubSubCategory> getAll(){

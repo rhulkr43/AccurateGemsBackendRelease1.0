@@ -2,6 +2,12 @@ package com.pratham.product.Entity;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import org.springframework.web.bind.annotation.RequestParam;
+
+import com.pratham.product.DTO.ShapeDTO;
+import com.pratham.product.DTO.UserDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,6 +26,8 @@ public class Product {
 	@Column(name = "id")
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+@Transient
+private String customerId;
 
 	@Column(name = "imagename")
 	private String Imagename;
@@ -28,7 +36,11 @@ public class Product {
 	@Column(name = "product_category_type")
 	private String productCategoryType;
 	@Column(name = "ptype")
+	
+	
 	private String ptype;
+	@Column(name="qr_code")
+	private byte[] qrCode;
 	@Column(name = "ptypeValue")
 	private String ptypeValue;
 	@Column(name = "shape")
@@ -122,13 +134,45 @@ public class Product {
 	private String itemtype;
 	
 	@Transient
-	private Shape shapeObj;
+	private ShapeDTO shapeObj;
 	
-	public Shape getShapeObj() {
+	@Column(name = "adminorder")
+	private String adminorder;
+	
+	private String  adminprice;
+	@Transient
+	private String tempadminprice;
+
+
+	public String getTempadminprice() {
+		return tempadminprice;
+	}
+
+	public void setTempadminprice(String tempadminprice) {
+		this.tempadminprice = tempadminprice;
+	}
+
+	public String getAdminorder() {
+		return adminorder;
+	}
+
+	public void setAdminorder(String adminorder) {
+		this.adminorder = adminorder;
+	}
+
+	public String getAdminprice() {
+		return adminprice;
+	}
+
+	public void setAdminprice(String adminprice) {
+		this.adminprice = adminprice;
+	}
+
+	public ShapeDTO getShapeObj() {
 		return shapeObj;
 	}
 
-	public void setShapeObj(Shape shapeObj) {
+	public void setShapeObj(ShapeDTO shapeObj) {
 		this.shapeObj = shapeObj;
 	}
 
@@ -152,6 +196,14 @@ public class Product {
 		return shape;
 	}
 
+	public byte[] getQrCode() {
+		return qrCode;
+	}
+
+	public void setQrCode(byte[] qrCode) {
+		this.qrCode = qrCode;
+	}
+
 	public void setShape(String shape) {
 		this.shape = shape;
 	}
@@ -166,7 +218,7 @@ public class Product {
 	private String createdBy;
 	
 	@Transient
-	private User productUser;
+	private UserDTO productUser;
 	
 
 
@@ -177,11 +229,19 @@ public class Product {
 	
 	
 
-	public User getProductUser() {
+	public String getCustomerId() {
+		return customerId;
+	}
+
+	public void setCustomerId(String customerId) {
+		this.customerId = customerId;
+	}
+
+	public UserDTO getProductUser() {
 		return productUser;
 	}
 
-	public void setProductUser(User productUser) {
+	public void setProductUser(UserDTO productUser) {
 		this.productUser = productUser;
 	}
 
@@ -528,6 +588,7 @@ public class Product {
 	public void setType(String type) {
 		this.type = type;
 	}
+
 
 	
 	

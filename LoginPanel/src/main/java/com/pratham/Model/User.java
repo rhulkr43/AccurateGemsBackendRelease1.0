@@ -1,7 +1,10 @@
 package com.pratham.Model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+
+import com.pratham.DTO.SupilerDTO;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -12,6 +15,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.transaction.Transactional;
 
 @Entity
 @Table(name="users")
@@ -49,7 +54,33 @@ private String adharCardPencard;
 	@Column(name="shop_name")
 	private String shopName;
 	
+	@Column(name="token")
+	private String token;
+	
+	@Transient
+	private List<UploadType> permission=new ArrayList<UploadType>();
+	
+public List<UploadType> getPermission() {
+		return permission;
+	}
+	public void setPermission(List<UploadType> permission) {
+		this.permission = permission;
+	}
+public String getToken() {
+		return token;
+	}
+	public void setToken(String token) {
+		this.token = token;
+	}
+@Transient
+private List<SupilerDTO> supiler;
 
+	public List<SupilerDTO> getSupiler() {
+	return supiler;
+}
+public void setSupiler(List<SupilerDTO> supiler) {
+	this.supiler = supiler;
+}
 	public String getRegisterType() {
 		return registerType;
 	}

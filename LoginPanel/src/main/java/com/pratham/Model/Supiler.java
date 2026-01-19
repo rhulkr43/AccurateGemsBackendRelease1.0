@@ -3,6 +3,8 @@ package com.pratham.Model;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.pratham.DTO.UserDTO;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,13 +32,66 @@ public class Supiler {
        private boolean isActive;
     
        private long user_id;
+       private String transferfrom;
+       private String transferto;
+       private String userCode;
        
        @Transient
        private User user;
+       @Transient
+       private User supiller;
        
-   public User getUser() {
+   public String getUserCode() {
+		return userCode;
+	}
+
+
+
+	public User getSupiller() {
+	return supiller;
+}
+
+
+
+public void setSupiller(User supiller) {
+	this.supiller = supiller;
+}
+
+
+
+	public void setUserCode(String userCode) {
+		this.userCode = userCode;
+	}
+
+
+
+public User getUser() {
 		return user;
 	}
+
+
+
+	public String getTransferfrom() {
+	return transferfrom;
+}
+
+
+
+public void setTransferfrom(String transferfrom) {
+	this.transferfrom = transferfrom;
+}
+
+
+
+public String getTransferto() {
+	return transferto;
+}
+
+
+
+public void setTransferto(String transferto) {
+	this.transferto = transferto;
+}
 
 
 

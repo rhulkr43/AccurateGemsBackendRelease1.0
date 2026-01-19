@@ -4,8 +4,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.pratham.UtillsConstraints;
 import com.pratham.ApiResponse.ApiResponse;
 import com.pratham.Model.Supiler;
 import com.pratham.Model.User;
@@ -36,7 +39,6 @@ import com.pratham.Service.UserService;
 import com.pratham.Service.*;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:9000")
 @RequestMapping("/api/users")
 public class LoginController {
 	
@@ -45,55 +47,81 @@ public class LoginController {
 	@Autowired
 	private LoginRepository userRepository;
 	
+
+	
   @PostMapping(value="saveUser")
 	public ApiResponse  SaveUser(@RequestBody User user){
 	  Optional<User> user1=userRepository.findByMobile(user.getMobile());
 	  ApiResponse apiResponse=new ApiResponse();
 	  if(user1.isPresent()) {
-		  User use3=user1.get();
+		  User v=user1.get();
 		  apiResponse.setMessage("User Already Existing");
-	  }else {
+		  apiResponse.setStatus(false);
+		  return apiResponse;
+	  }
+	  else {
+		  Optional<User> adharcard=userRepository.findByAdharCard(user.getAdharCardPencard());
+		  if(adharcard.isPresent()) {
+		 	  apiResponse.setStatus(false);
+			  apiResponse.setMessage("Adhar Card Already Exising");
+			  return apiResponse;
+		  }
+		  Optional<User> registraionValue=userRepository.findByregistertypevalue(user.getRegisterTypeValue());
+		  if(registraionValue.isPresent()) {
+		 	  apiResponse.setStatus(false);
+			  apiResponse.setMessage(user.getRegisterType() + " Already Exising");
+			  return apiResponse;
+		  }
 		  apiResponse=userService.CreateUser(user);
 		  apiResponse.setMessage("User Created Sucessfully");
 		  apiResponse.setStatus(true);
-			
+		  return apiResponse;
 	  }
-	  return apiResponse;
+	 
   }
 	
   @PostMapping(value="update")
 	public ApiResponse  updateUser(@RequestBody User user){
 	 return userService.CreateUser(user);
   }
-	@PutMapping(value="uploadprofilepic")
-	public ResponseEntity<User>  updateUser(
-    		@RequestParam("file") MultipartFile file,
-    		@RequestParam("id") long id){
-		Optional<User> userexisting=null;
-		try {
-			User u=new User();
-			 BufferedImage originalImage = ImageIO.read(file.getInputStream());
-			 ByteArrayOutputStream webpOutputStream = new ByteArrayOutputStream();
-		        ImageUtility.convertToWebP(originalImage, webpOutputStream);
-		        byte[] webpBytes = webpOutputStream.toByteArray();
-		        String imageName =generateRandomImageName(".webp");
-		        File outputFile = new File("uploads/profiler/"+imageName);
-		        org.apache.commons.io.FileUtils.writeByteArrayToFile(outputFile, webpBytes);
-		        userexisting =userService.getbyuser(id);
-		        if(userexisting.isPresent()) {
-		        	 u=userexisting.get();
-		        	u.setProfilepic(outputFile.getPath());
-		        	userService.CreateUser(u);
-		         }
-		        return new ResponseEntity<>(u, HttpStatus.CREATED);
-			    
-   
-		}catch(Exception e) {
-			return new ResponseEntity<>(null,HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		
-	}
-	
+  @PostMapping(value = "uploadprofilepic")
+  public ResponseEntity<User> updateUser(
+          @RequestParam("file") MultipartFile file,
+          @RequestParam("id") long id) {
+     User userexisting = null;
+      try {
+          User u = new User();
+
+          // Convert image to WebP
+          BufferedImage originalImage = ImageIO.read(file.getInputStream());
+          ByteArrayOutputStream webpOutputStream = new ByteArrayOutputStream();
+          ImageUtility.convertToWebP(originalImage, webpOutputStream);
+          byte[] webpBytes = webpOutputStream.toByteArray();
+
+          // Prepare uploads folder
+          String imageName = generateRandomImageName(".webp");
+          File uploadDir = new File("./uploads/profiler");
+          if (!uploadDir.exists()) uploadDir.mkdirs();
+
+          File outputFile = new File(uploadDir, imageName);
+          org.apache.commons.io.FileUtils.writeByteArrayToFile(outputFile, webpBytes);
+
+          // Save to DB
+          userexisting = userService.getbyuser(id);
+         
+              userexisting.setProfilepic("uploads/profiler/"+imageName);
+              userService.CreateUser(u);
+        
+
+          return new ResponseEntity<>(userexisting, HttpStatus.CREATED);
+
+      } catch (Exception e) {
+          e.printStackTrace();
+          return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+  }
+
+
 	@GetMapping("list")
 	public ResponseEntity<List<User>> getAllData(){
 		List<User> users=userService.getAllUser();
@@ -102,13 +130,10 @@ public class LoginController {
 	}
 	@GetMapping("listById/{id}")
 	public ResponseEntity<User> getByIdData(@PathVariable("id") long id){
-		Optional<User> users=userService.getbyuser(id);
-		if(users.isPresent()) {
-			 return new ResponseEntity<>(users.get(), HttpStatus.OK);
-		}else {
-			 return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
-		}
-	
+		User users=userService.getbyuser(id);
+			
+			 return new ResponseEntity<>(users, HttpStatus.OK);
+		
 		
 	}
 	@GetMapping("listByadharcard/{adharcard}")
@@ -236,4 +261,15 @@ public class LoginController {
 	        int randomNumber = random.nextInt(1000000); // Generate a random number
 	        return "image_"+imagetype+"_" + randomNumber + extension; // Construct the image name
 	    }
+	 @GetMapping("/validate/{token}")
+	public ApiResponse ValidateTOken(@PathVariable("token") String token) {
+		Optional<User> user1=userRepository.findByMobileToken(token);
+		  ApiResponse apiResponse=new ApiResponse();
+		  if(!user1.isPresent()) {
+			  
+			  apiResponse.setMessage("Token Not Validate");
+			  apiResponse.setStatus(false);
+		  }
+		 return apiResponse;
+	}
 }

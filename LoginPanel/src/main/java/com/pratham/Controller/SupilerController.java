@@ -1,10 +1,13 @@
 package com.pratham.Controller;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -15,9 +18,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.pratham.UtillsConstraints;
 import com.pratham.ApiResponse.ApiResponse;
 import com.pratham.Bean.BulkDTO;
+import com.pratham.DTO.CategoryDTO;
+import com.pratham.DTO.ProductDTO;
+import com.pratham.DTO.SupilerDTOList;
+import com.pratham.DTO.UserDTO;
+import com.pratham.Model.Product;
 import com.pratham.Model.Supiler;
+import com.pratham.Model.User;
+import com.pratham.Repositpry.SupilerRepository;
 import com.pratham.Service.SuplierService;
 
 @RestController
@@ -27,6 +38,79 @@ public class SupilerController {
 
 	@Autowired
 	private SuplierService supilerService;
+	@Autowired
+	private SupilerRepository supilerRepository;
+	@Autowired
+	private UtillsConstraints utillsConstraints;
+	
+	@GetMapping("/validateAdminProduct/{adminId}")
+	public List<ProductDTO> getValidateProduct(@PathVariable("adminId") Long adminId){
+		return utillsConstraints.getProductById(adminId);
+		
+	}
+	
+	
+	@PostMapping("/createUpdate/{adminUserId}/{userId}")
+	public ApiResponse createUpdate(@PathVariable("adminUserId") Long adminUserId,@PathVariable("userId") Long userId) {
+		System.out.println("adminUserId"+adminUserId+"userId"+userId);
+		ApiResponse apiResponse=new ApiResponse();
+		Map<String,Object> data=new HashMap<String,Object>();
+		List<Supiler> newList=new ArrayList<>();
+		List<ProductDTO> productValidate=utillsConstraints.getProductById(adminUserId);
+		List<Supiler> list=new ArrayList<>();
+		List<CategoryDTO> category=utillsConstraints.getCategory();
+		if(adminUserId!=userId) {
+			if(productValidate.size()>0) {
+				category.stream().filter((s)->s.getStatus().equals("1")).collect(Collectors.toList());
+				category.forEach((v)->{
+					Optional<Supiler> supilerExisting=supilerRepository.findValidateSupiller(adminUserId, userId,v.getCatName());
+					if(!supilerExisting.isPresent()) {
+						UserDTO adminUser=utillsConstraints.getUserDTOById(adminUserId);
+						UserDTO User=utillsConstraints.getUserDTOById(userId);
+						
+						Supiler s=new Supiler();
+						s.setActive(true);
+						s.setCreateddate(LocalDateTime.now());
+						s.setProduct_name(v.getCatName());
+						s.setSupiler_name(adminUser.getFullname());
+						
+						s.setUser_id(userId);
+						s.setUsername(User.getFullname());
+						s.setUserName(User.getFullname());
+						s.setTransferfrom(adminUser.getRole());
+						s.setTransferto(User.getRole());
+						s.setSupiler_id(adminUserId);
+						s.setUserCode(adminUserId+""+userId);
+						supilerRepository.save(s);
+						list.add(s);
+					}else {
+						list.add(supilerExisting.get());
+					}
+				});
+				data.put("supiller", list);
+				apiResponse.setData(data);
+				apiResponse.setMessage(" Product Found"+list.size());
+				apiResponse.setStatus(true);
+			}
+			else {
+				data.put("category", category);
+				apiResponse.setData(data);
+				
+				apiResponse.setMessage("No Product Found");
+				apiResponse.setStatus(false);
+			}
+		}
+	else {
+			data.put("category", category);
+			apiResponse.setData(data);
+			
+			apiResponse.setMessage("No Product Found");
+			apiResponse.setStatus(false);
+		}
+		
+		
+		return apiResponse;
+	}
 	
 @PostMapping("/createorUpdate")
 public ApiResponse createSupiler(@RequestBody BulkDTO supilerList) {
@@ -43,8 +127,7 @@ public ApiResponse createSupiler(@RequestBody BulkDTO supilerList) {
 				Supiler s11=supilerService.createOrUpdate(s);
 				newList.add(s11);
 			}
-			
-		});
+		 });
 	}
 	data.put("supiler", newList);
 	apiResponse.setData(data);
@@ -98,15 +181,33 @@ System.out.println("=="+SupilerId+"==="+userId);
 	return apiResponse;
 }
 @GetMapping("/list/supiler/{supilerId}")
-public List<Supiler> getBySupilerId(@PathVariable("supilerId") long  supilerId) {
+public ApiResponse getBySupilerId(@PathVariable("supilerId") long  supilerId) {
 	
 	return supilerService.getProductBySupiler(supilerId);
 	
 }
 @GetMapping("/list/userId/{userId}")
-public List<Supiler> getByuserId(@PathVariable("userId") long  userId) {
+public List<SupilerDTOList> getByuserId(@PathVariable("userId") long  userId) {
 	
 	return supilerService.getProductByUserId(userId);
+	
+}
+@GetMapping("/filterlist/userIdSupiler/{userId}")
+public List<User> userIdSupiler(@PathVariable("userId") long  userId) {
+	
+	return supilerService.getProductByUserIduserIdSupiler(userId);
+	
+}
+@GetMapping("/Supilerlist/userId/{userId}")
+public ApiResponse Supilerlist(@PathVariable("userId") long  userId) {
+	
+	return supilerService.getAllAdminMapping(userId);
+	
+}
+@GetMapping("/list/notUser/{userId}")
+public List<User> getBynotUseruserId(@PathVariable("userId") long  userId) {
+	
+	return supilerService.getBynotUseruserId(userId);
 	
 }
 @GetMapping("/list/userId/supiller/{userId}/{supiller}")
@@ -115,5 +216,18 @@ public List<Supiler> getByuserIdAndSupiller(@PathVariable("userId") long  userId
 	return supilerService.getProductByUserIdSupiller(userId,supiller);
 	
 }
+@PostMapping("/list/userId/supiller/{userId}/{supiller}")
+public List<Supiler> getByuserIdAndSupillerUpdate(@PathVariable("userId") long  userId,@PathVariable("supiller") long  supiller)
+{
+	return supilerService.getByuserIdAndSupillerUpdate12(userId,supiller);
+	
+}
+
+//@GetMapping("/user/productList/{id}")
+//public List<Product> getAllUserProduct(@PathVariable("id") Long id){
+//	
+//	return supilerService.getAllProductByUserId(id);
+//	
+//}
 
 }
