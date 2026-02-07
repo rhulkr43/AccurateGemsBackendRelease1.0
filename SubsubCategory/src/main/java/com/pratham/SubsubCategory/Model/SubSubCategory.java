@@ -28,8 +28,52 @@ public class SubSubCategory {
 	@Column(name="name")
 	private String name;
 	
+	@Column(name="refractive_index")
+	private String RefractiveIndex;
+	
+	@Column(name="specific_gravity")
+	private String SpecificGravity;
+	
+	@Column(name="Species")
+	private String Species;
+	
+	@Column(name="Hardness")
+	private String Hardness;
+	
 	@Column(name="isActive")
 	private String isActive;
+
+	public String getHardness() {
+		return Hardness;
+	}
+
+	public void setHardness(String hardness) {
+		Hardness = hardness;
+	}
+
+	public String getRefractiveIndex() {
+		return RefractiveIndex;
+	}
+
+	public void setRefractiveIndex(String refractiveIndex) {
+		RefractiveIndex = refractiveIndex;
+	}
+
+	public String getSpecificGravity() {
+		return SpecificGravity;
+	}
+
+	public void setSpecificGravity(String specificGravity) {
+		SpecificGravity = specificGravity;
+	}
+
+	public String getSpecies() {
+		return Species;
+	}
+
+	public void setSpecies(String species) {
+		Species = species;
+	}
 
 	public Long getId() {
 		return id;

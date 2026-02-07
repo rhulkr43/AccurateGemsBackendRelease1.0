@@ -32,6 +32,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.pratham.UtillsConstraints;
 import com.pratham.ApiResponse.ApiResponse;
+import com.pratham.Model.Permission;
 import com.pratham.Model.Supiler;
 import com.pratham.Model.User;
 import com.pratham.Repositpry.LoginRepository;
@@ -134,6 +135,12 @@ public class LoginController {
 			
 			 return new ResponseEntity<>(users, HttpStatus.OK);
 		
+		
+	}
+	@PutMapping("updatePermission/{userId}")
+	public ResponseEntity<Permission> updatePermission(@PathVariable("userId") Long userId,@RequestBody Permission permission){
+		 return new ResponseEntity<>(userService.validatePermission(userId, permission), HttpStatus.OK);
+			
 		
 	}
 	@GetMapping("listByadharcard/{adharcard}")
@@ -265,11 +272,21 @@ public class LoginController {
 	public ApiResponse ValidateTOken(@PathVariable("token") String token) {
 		Optional<User> user1=userRepository.findByMobileToken(token);
 		  ApiResponse apiResponse=new ApiResponse();
-		  if(!user1.isPresent()) {
-			  
-			  apiResponse.setMessage("Token Not Validate");
+		  System.out.println("user1"+user1.isPresent());
+		  Map<String,Object> obj=new HashMap<String,Object>();
+		  if(user1.isPresent()) {
+			  apiResponse.setMessage("Validate Token");
+			  apiResponse.setStatus(true);
+			  obj.put("user",user1.get());
+			  apiResponse.setData(obj);
+		  }
+		  else {
 			  apiResponse.setStatus(false);
+			  apiResponse.setMessage("Token Not Validate");
+				 
 		  }
 		 return apiResponse;
 	}
+	 
+	 
 }

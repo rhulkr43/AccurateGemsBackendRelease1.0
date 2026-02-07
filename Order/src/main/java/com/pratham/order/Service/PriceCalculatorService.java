@@ -437,7 +437,7 @@ public class PriceCalculatorService {
 	    	        .multiply(melting)      // multiply net weight × melting %
 	    	        .multiply(safeStringToBigDecimal(""+items.getQuantity()))
 		    	    .divide(BigDecimal.valueOf(100)) // convert % into actual value
-	    	        .setScale(3, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
+	    	        .setScale(4, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
 	    	        UserPriceCalculator(p, items, order);
 	    	    	
 		    if(!p.getCreatedBy().equals(order.getTempproductId()) && p.getItemtype().equals("Wastage")) {
@@ -450,7 +450,7 @@ public class PriceCalculatorService {
 		    	        .multiply(melting1V)      // multiply net weight × melting %
 		    	        .multiply(safeStringToBigDecimal(""+items.getQuantity()))
 		    	        .divide(BigDecimal.valueOf(100)) // convert % into actual value
-		    	        .setScale(3, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
+		    	        .setScale(4, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
 				items.setTempadminfineweight(""+totalGoldWeight1);
 				//items.setTempadminprice("0");
 		    }else {
@@ -461,7 +461,7 @@ public class PriceCalculatorService {
 		    	        .multiply(melting1)      // multiply net weight × melting %
 		    	        .multiply(safeStringToBigDecimal(""+items.getQuantity()))
 		    	        .divide(BigDecimal.valueOf(100)) // convert % into actual value
-		    	        .setScale(3, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
+		    	        .setScale(4, RoundingMode.HALF_UP);	System.out.println("melting"+melting+"netweight"+netweight+"totalGoldWeight"+totalGoldWeight);
 		    	       // items.setPrice(0);
 				
 		    }

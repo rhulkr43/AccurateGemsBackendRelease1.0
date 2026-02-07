@@ -38,7 +38,7 @@ List<OrderPayment> getPaymentListByUserIdAndOrderIdPaymrny(
 	@Query(value = "select *  FROM order_payment where order_id=:orderId and tempadmin_id=:userId ",nativeQuery = true)
     public List<OrderPayment> getPaymentListByUserIdAndAdminIdOrder(Long orderId,Long userId);
 	
-	@Query(value = "select *  FROM order_payment where order_id=:orderId and product_user_id=:adminid and user_id=:userId",nativeQuery = true)
+	@Query(value = "select *  FROM order_payment where order_id=:orderId and admin_id=:adminid and user_id=:userId",nativeQuery = true)
     public List<OrderPayment> getPaymentListdelete(Long orderId,Long adminid ,Long userId);
 	@Query(value = "select *  FROM order_payment where order_id=:orderId AND admin_id=:adminid and user_id=:userId ",nativeQuery = true)
     public List<OrderPayment> getPaymentListByUserIdAndAdminIdOrder1(Long orderId,Long adminid,Long userId);

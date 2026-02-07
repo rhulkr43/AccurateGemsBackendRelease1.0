@@ -1,9 +1,12 @@
 package com.pratham.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -89,7 +92,71 @@ public class UserService {
 		
 		
 	}
-	
+	@SuppressWarnings("null")
+	public Permission validatePermission(Long id,Permission permission){
+		Permission p2=null;
+		List<String> uploadId=new ArrayList<String>();
+		String[] list = new String[0]; // default empty
+
+		p2=permissionRepository.findByUserId(id);
+		if(p2!=null) {
+			System.out.print("list"+ p2.getUploadTypeId().isBlank());
+			String uploadTypeId1 = p2.getUploadTypeId();
+			
+			if (uploadTypeId1 != null && !uploadTypeId1.isBlank()) {
+			    list = Arrays.stream(uploadTypeId1.split(","))
+			                 .map(String::trim)
+			                 .filter(s -> !s.isEmpty())
+			                 .toArray(String[]::new);
+			}else {
+				uploadId.add(permission.getUploadTypeId());
+			}
+			if(list.length>0) {
+				for(String s:list) {
+					uploadId.add(s);
+				}
+				List<String> existing=uploadId.stream().filter((v)->v.equals(permission.getId().toString())).toList();
+				String permIdStr = permission.getId().toString();
+
+				// toggle
+				if (uploadId.contains(permIdStr)) {
+				    uploadId.remove(permIdStr); // remove if exists
+				} else {
+				    uploadId.add(permIdStr); // add if not exists
+				}
+				String uploadTypeId = uploadId.stream()
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.joining(","));
+				p2.setUploadTypeId(uploadTypeId);
+				permissionRepository.save(p2);
+					
+			}else {
+				uploadId.add(permission.getId().toString());
+				String uploadTypeId = uploadId.stream()
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.joining(","));
+				p2.setUploadTypeId(uploadTypeId);
+				permissionRepository.save(p2);
+				System.out.println("Not Existed");
+			}
+			
+		}else {
+			p2=new Permission();
+			String uploadTypeId = String.join(",", permission.getId().toString());
+			p2.setUserId(id);
+			p2.setUploadTypeId(uploadTypeId);
+			uploadId.add(uploadTypeId);
+			System.out.println("Not User");
+			permissionRepository.save(p2);
+		}
+		List<Long> longList = uploadId.stream()
+                .filter(Objects::nonNull)
+                .filter(s -> !s.isBlank())
+                .map(Long::valueOf)
+                .collect(Collectors.toList());
+		p2.setPermission(	uploadTypeRepository.getByList(longList));
+		return p2;
+	}
 	public List<User> getAllUser(){
 		ApiResponse apiResponse=new ApiResponse();
 		Map<String,Object> data=new HashMap<String,Object>();
@@ -204,10 +271,19 @@ public class UserService {
 		List<Long> list = Stream.of(per.getUploadTypeId().split(","))
 		        .map(Long::parseLong)
 		        .toList();
-		
 		List<UploadType> uploadtype=uploadTypeRepository.getByList(list);
-		userId.setPermission(uploadtype);
-		System.out.println("per"+uploadtype.size());
+		List<UploadType> permissionData=new ArrayList<>();
+		if(list.size()!=0) {
+			list.forEach((p)->{
+				Optional<UploadType> permission=uploadTypeRepository.findById(p);
+				if(permission.isPresent()) {
+					permissionData.add(permission.get());
+				}
+			});
+		}
+		
+		userId.setPermission(permissionData);
+		System.out.println("per"+permissionData.size());
 		}
 	}
 	public List<User> getIdByVendor(String vendorid){

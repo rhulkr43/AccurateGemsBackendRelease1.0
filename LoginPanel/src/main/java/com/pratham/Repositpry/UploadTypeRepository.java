@@ -17,4 +17,5 @@ public interface UploadTypeRepository extends JpaRepository<UploadType,Long> {
 	@Query(nativeQuery=true,value="select * from upload_type  where id IN(:lonst)")
 	public List<UploadType> getByList(List<Long> lonst);
 	
+	
 }

@@ -1881,17 +1881,37 @@ System.out.println(orderUser.size());
     	Optional<Order> item=orderRepository.findById(id);
     	OrderPayment orderValdiate=null;
     	OrderPayment orderValdiate1 = null;
+    	List<OrderPayment> pay=new ArrayList<OrderPayment>();
     	int sizecount=0;
     	if(item.isPresent()) {
     		Order itemdata=item.get();
-    		
-    		List<OrderPayment>	pay= orderPaymentRepository.getPaymentListdelete(itemdata.getId(),userId,user);
-    	  	if(pay.size()==0) {
-    	  		apiResponse.setStatus(true);
-    	    	apiResponse.setMessage("Payment Not Found For User 1");
-    	    	 return apiResponse;
-    	    	
-    	  	}
+    		if(itemdata.getProductuserId()==Integer.parseInt(itemdata.getTempproductId())) {
+    			pay= orderPaymentRepository.getPaymentListdelete(itemdata.getId(),itemdata.getProductuserId(),user);
+    			if(pay.size()==0) {
+        	  		apiResponse.setStatus(true);
+        	  		apiResponse.setMessage("Payment Not Clear");
+        	    	
+        	    	 return apiResponse;
+        	    	
+        	  	}
+    			
+    		}else {
+    			pay= orderPaymentRepository.getPaymentListdelete(itemdata.getId(),Long.parseLong(itemdata.getTempproductId()),user);
+    			if(pay.size()==0) {
+        	  		apiResponse.setStatus(true);
+        	  		apiResponse.setMessage("Payment Not Clear For Temp Admin");
+        	    	 return apiResponse;
+        	    	
+        	  	}
+    			pay= orderPaymentRepository.getPaymentListdelete(itemdata.getId(),itemdata.getProductuserId(),Long.parseLong(itemdata.getTempproductId()));
+    			if(pay.size()==0) {
+        	  		apiResponse.setStatus(true);
+        	  		apiResponse.setMessage("Payment Not Clear For  Admin");
+        	    	 return apiResponse;
+        	    	
+        	  	}
+    		}
+    	 	
     		orderValdiate=pay.get(pay.size()-1);
     	  	System.out.println("orderValdiate"+itemdata.getTempproductId()+"=="+itemdata.getProductuserId());
     	    double remainingAmount = Double.parseDouble(orderValdiate.getRemaningamount());
@@ -1903,31 +1923,19 @@ System.out.println(orderUser.size());
     	        return apiResponse;
     	    }
     	    
-    	    
-    	    if(!itemdata.getTempproductId().equals(String.valueOf(itemdata.getProductuserId()))) {
+    	    if(itemdata.getProductuserId()==userId)
+    	    {
+    	    	  orderPaymentRepository.deleteByOrderId(itemdata.getId());
+    	    	   orderRepository.delete(itemdata);
+    	    	   apiResponse.setStatus(true);
+    	    		apiResponse.setMessage("Payment has been Deleted");
     	    	
-    	    	 List<OrderPayment>	pay1= orderPaymentRepository.getPaymentListByUserIdAndAdminIdOrder1(itemdata.getId(),itemdata.getProductuserId(),Long.parseLong(itemdata.getTempproductId()));
-    	    	 	if(pay1.size()==0) {
-    	    	  		 apiResponse.setStatus(true);
-    	    	    		apiResponse.setMessage("Payment Not Found For User adesg");
-    	    	    		  return apiResponse;
-    	    	   	}	
-    	    	 orderValdiate1=pay1.get(pay1.size()-1);
-    	    	  	 double remainingAmount1 = Double.parseDouble(orderValdiate1.getRemaningamount());
-    	    	    double remainingFineWeight1 = Double.parseDouble(orderValdiate1.getRemainfineWeight());
-
-    	    	    if (remainingAmount1 != 0 || remainingFineWeight1 != 0) {
-    	    	        apiResponse.setStatus(false);
-    	    	        apiResponse.setMessage("Payment Not Deleted. Payment Pending From Owner Side");
-    	    	        return apiResponse;
-    	    	    }
-    	    		
+    	    }else {
+    	    	   apiResponse.setStatus(true);
+    	    		apiResponse.setMessage("You Are Not Access Delete for Product");
+    	    	
     	    }
-    	    
-    	  orderPaymentRepository.deleteByOrderId(itemdata.getId());
-    	   orderRepository.delete(itemdata);
-    	   apiResponse.setStatus(true);
-    		apiResponse.setMessage("Payment has been Deleted");
+    	   
     		
     	}else {
     		apiResponse.setStatus(false);
