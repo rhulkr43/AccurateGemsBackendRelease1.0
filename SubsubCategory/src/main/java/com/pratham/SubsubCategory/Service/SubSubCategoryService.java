@@ -17,14 +17,21 @@ public class SubSubCategoryService {
 
 	
 	public SubSubCategory create(SubSubCategory subSubCategory) {
-		Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
-		if(subsub.isPresent()) {
+		System.out.println(subSubCategory.getId());
+		//Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
+		if(subSubCategory.getId()!=0) {
+			Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
+			
 			SubSubCategory sub=subsub.get();
 			sub.setCatId(subSubCategory.getCatId());
 			sub.setSubcatId(subSubCategory.getSubcatId());
 			sub.setCatName(subSubCategory.getCatName());
 			sub.setSubcatName(subSubCategory.getSubcatName());
 			sub.setName(subSubCategory.getName());
+			sub.setHardness(subSubCategory.getHardness());
+			sub.setRefractiveIndex(subSubCategory.getRefractiveIndex());
+			sub.setSpecificGravity(subSubCategory.getSpecificGravity());
+			sub.setSpecies(subSubCategory.getSpecies());
 			return subSubCategoryRepository.save(sub);
 			
 		}else {
