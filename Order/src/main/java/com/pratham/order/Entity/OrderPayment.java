@@ -11,7 +11,6 @@ import jakarta.persistence.Transient;
 @Entity
 public class OrderPayment {
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 	private String totalamount;
 	private String payamount;

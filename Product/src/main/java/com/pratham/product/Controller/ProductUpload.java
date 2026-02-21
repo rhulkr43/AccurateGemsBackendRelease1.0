@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -50,6 +51,7 @@ import com.pratham.product.Repository.ImageRepository;
 import com.pratham.product.Repository.OrderReturnRepository;
 import com.pratham.product.Repository.SupilerRepository;
 import com.pratham.product.Service.QrCodeCreate;
+import com.pratham.product.Service.UserProductService;
 import com.pratham.product.cache.InMemoryCache;
 import com.pratham.productUtills.ApiResponse;
 import com.pratham.productUtills.ImageUtility;
@@ -77,6 +79,9 @@ public class ProductUpload {
 	
 	@Autowired
 	private UtiilsConstraints utiilsConstraints;
+	
+	@Autowired
+	private UserProductService userProductService;
 	
 	@Autowired
 	private OrderReturnRepository orderReturnRepository;
@@ -113,6 +118,9 @@ public class ProductUpload {
 		        if (p.isPresent()) {
 		            img = p.get();
 		        }
+		    }else {
+		    	img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+				
 		    }
 				    
 				    BufferedImage originalImage = ImageIO.read(file.getInputStream());
@@ -217,6 +225,9 @@ public class ProductUpload {
 			        if (p.isPresent()) {
 			            img = p.get();
 			        }
+			    }else {
+			    	img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+					
 			    }
 					    
 					    BufferedImage originalImage = ImageIO.read(file.getInputStream());
@@ -321,6 +332,10 @@ public class ProductUpload {
 			        if (p.isPresent()) {
 			            img = p.get();
 			        }
+			    }
+			   else {
+					img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+					
 			    }
 					    BufferedImage originalImage = ImageIO.read(file.getInputStream());
 				        BufferedImage backOriginalImage = ImageIO.read(backimagefile.getInputStream());
@@ -439,6 +454,9 @@ public class ProductUpload {
 		        if (p.isPresent()) {
 		            img = p.get();
 		        }
+		    }else {
+		    	img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+				
 		    }
 				    BufferedImage originalImage = ImageIO.read(file.getInputStream());
 			
@@ -556,6 +574,10 @@ public class ProductUpload {
 		        if (p.isPresent()) {
 		            img = p.get();
 		        }
+		    }
+		   else {
+				img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+					
 		    }
 				    BufferedImage originalImage = ImageIO.read(file.getInputStream());
 			        BufferedImage backOriginalImage = ImageIO.read(backimagefile.getInputStream());
@@ -692,7 +714,10 @@ public class ProductUpload {
                 img = p.get();
             }
         }
-
+        else {
+        	img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
+			
+	    }
 				    BufferedImage originalImage = ImageIO.read(file.getInputStream());
 			       ByteArrayOutputStream webpOutputStream = new ByteArrayOutputStream();
 			        ImageUtility.convertToWebP(originalImage, webpOutputStream);
@@ -974,6 +999,65 @@ data.put("returnItem", item);
 qrCodeCreate.QrCodeGenerate();
  }
  
+ @DeleteMapping("productDeleteAll")
+ public ApiResponse DeleteAllImage() {
+	 ApiResponse apiRespons=new ApiResponse();
+	 Map<String,Object> object=new HashMap<String,Object>();
+	 List<String> imageName=new ArrayList<String>();
+	 List<String> frontImageNameMapped=imageRepository.findAll()
+			 					.stream()
+			 					.map(Product::getImagename)
+			 					.toList();
+	 List<String> backImageNameMapped=imageRepository.findAll()
+			 .stream()
+				.map(Product::getBackImagename)
+				.toList();
+	 imageName.addAll(frontImageNameMapped);
+	 imageName.addAll(backImageNameMapped);
+	 
+		 
+		 apiRespons.setStatus(true);
+		 apiRespons.setMessage("Product has been Deleted");
+
+	 return apiRespons;
+ }
+ @GetMapping("/productImageList")
+ public ApiResponse getImageList() {
+	 ApiResponse apiRespons=new ApiResponse();
+	    List<String> images = new ArrayList<>();
+
+	    File folder = new File("uploads/products");
+
+	    if (folder.exists() && folder.isDirectory()) {
+
+	        File[] files = folder.listFiles();
+
+	        if (files != null) {
+	            for (File file : files) {
+
+	                if (file.isFile() && isImage(file.getName())) {
+	                    images.add(file.getAbsolutePath());  // full path
+	                }
+	            }
+	        }
+	    }
+	    Map<String,Object> data=new HashMap<String,Object>();
+	    data.put("image", images);
+	    apiRespons.setStatus(true);
+		 apiRespons.setMessage("Product has been Deleted");
+		 return apiRespons;
+	}
+ private boolean isImage(String fileName) {
+
+	    String lower = fileName.toLowerCase();
+
+	    return lower.endsWith(".jpg") ||
+	           lower.endsWith(".jpeg") ||
+	           lower.endsWith(".png") ||
+	           lower.endsWith(".gif") ||
+	           lower.endsWith(".webp");
+	}
+ 
  @DeleteMapping("productDelete/{id}")
  public ApiResponse productDelete(@PathVariable("id") Long id) {
 	 ApiResponse apiRespons=new ApiResponse();
@@ -981,11 +1065,11 @@ qrCodeCreate.QrCodeGenerate();
 	 Optional<Product> product=imageRepository.findById(id);
 	 if(product.isPresent()) {
 		 Product p=product.get();
-		 File outputFile = new File("uploads/products/"+p.getImagename());
+		 File outputFile = new File(p.getImagename());
 		 if(outputFile.exists()) {
 			 outputFile.delete();
 		 }
-		 File backimage = new File("uploads/products/"+p.getBackImagename());
+		 File backimage = new File(p.getBackImagename());
 		 backimage.deleteOnExit();
 		 imageRepository.delete(product.get());
 		 apiRespons.setStatus(true);

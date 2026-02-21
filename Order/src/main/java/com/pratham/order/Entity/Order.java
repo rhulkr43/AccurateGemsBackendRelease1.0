@@ -20,8 +20,7 @@ import jakarta.persistence.Transient;
 @Table(name = "product_order")
 public class Order {
 @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "order_id")
+   @Column(name = "order_id")
     private Long id;
 	
     @Column(name = "order_number", nullable = false, unique = false)

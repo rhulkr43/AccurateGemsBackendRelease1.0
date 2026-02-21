@@ -7,6 +7,7 @@ import com.pratham.order.Entity.Order;
 import com.pratham.order.Entity.OrderItem;
 import com.pratham.order.Entity.Product;
 import com.pratham.order.Repository.CartRepository;
+import com.pratham.order.Repository.OrderItemRepository;
 import com.pratham.order.Repository.OrderRepository;
 import com.pratham.order.Repository.ProductRepository;
 import com.pratham.order.Response.ApiResponse;
@@ -28,14 +29,18 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
+	
     @Autowired
     private OrderService orderService;
     @Autowired
     private OrderRepository orderRepository;
+    @Autowired
+    private OrderItemRepository orderItemRepository;
 	@Autowired
 	private ProductRepository productRepository;
  @Autowired
@@ -69,7 +74,10 @@ private PriceCalculatorService priceCalculatorService;
     		System.out.println(ord);
     		List<OrderItem>  orderItemList=new ArrayList<>();
         	orderItemList.clear();
+        	List<Long> ids = orderRepository.findAllIdsOrdered();
+
     		Order order1=new Order();
+    		order1.setId(orderService.MissingIdgenerate(ids));
     		order1.setAddress(response.getOrder().getAddress());
     		order1.setApprovaldays(response.getOrder().getApprovaldays());
     		order1.setComment(response.getOrder().getComment());
@@ -81,9 +89,14 @@ private PriceCalculatorService priceCalculatorService;
     		order1.setProductuserId(response.getOrder().getProductuserId());
     		order1.setUserId(response.getOrder().getUserId());
     		p.forEach((orderitem)->{
+    			List<Long> itemfetch = orderItemRepository.findAll()
+    			        .stream()
+    			        .map(OrderItem::getId)
+    			        .collect(Collectors.toList());
     			System.out.println(orderitem.getProductuserId()+"=="+ord);
     			if(orderitem.getProductuserId().equals(ord)) {
     				 OrderItem orderit=new OrderItem();
+    				 orderit.setId(orderService.MissingIdgenerate(itemfetch));
     				orderit.setPrice(0);
     				orderit.setProductId(orderitem.getProductId());
     				orderit.setQuantity(orderitem.getQuantity());
@@ -130,6 +143,9 @@ private PriceCalculatorService priceCalculatorService;
 		return apiResponse;
     	
     }
+    
+
+ 
   @PutMapping("/update/{id}")
   public ApiResponse updateOrder(@PathVariable("id") Long id,@RequestBody Order order ) {
 	return  orderService.createUpdateOrder(id,order);

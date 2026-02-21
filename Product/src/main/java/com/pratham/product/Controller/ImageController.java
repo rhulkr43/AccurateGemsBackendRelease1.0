@@ -23,6 +23,7 @@ import lombok.*;
 
 import com.pratham.product.Entity.Product;
 import com.pratham.product.Repository.*;
+import com.pratham.product.Service.UserProductService;
 import com.pratham.productUtills.ImageUtility;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -33,6 +34,10 @@ import org.springframework.http.MediaType;
 public class ImageController {
 	@Autowired
     ImageRepository imageRepository;
+	
+	@Autowired
+	private UserProductService userProductService;
+	
     @PostMapping("/Rudraksh")
     public ResponseEntity<Product> uplaodImage(
     		@RequestParam("image") MultipartFile image,
@@ -61,6 +66,7 @@ public class ImageController {
 		//img.setImage(webpBytes);
 		img.setType(outputFile.getName());
 		img.setPrice(name);
+		img.setId(userProductService.generateMissingId(userProductService.mapTId(img.getCreatedBy()),img.getCreatedBy()));
 		imageRepository.save(img);
 		 return ResponseEntity.status(HttpStatus.OK)
 		                .body(img);

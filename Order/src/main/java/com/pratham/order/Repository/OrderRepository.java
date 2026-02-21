@@ -9,7 +9,8 @@ import org.springframework.data.repository.query.Param;
 import com.pratham.order.Entity.Order;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-	
+	@Query(value="SELECT o.order_id FROM product_order o ORDER BY o.order_id ASC",nativeQuery = true)
+	List<Long> findAllIdsOrdered();
 	@Query(value = "SELECT p.* FROM `order_items` as oi LEFT JOIN product_order as p on oi.order_id=p.order_id where (p.product_user_id=:UserId AND  p.tempadmin_status='Pending') and oi.orderstatus=:order_type or (oi.tempproduct_id=:UserId AND (p.tempadmin_status='Approved'  or p.tempadmin_status='Pending')) and oi.orderstatus=:order_type and oi.quantity>0 group by p.order_number order by oi.id desc",nativeQuery = true)
     public List<Order> findByUserId(@Param("UserId") Long UserId,@Param("order_type")  String order_type);
 	@Query(value = "SELECT p.* FROM `order_items` as oi LEFT JOIN product_order as p on oi.order_id=p.order_id where (p.product_user_id=:UserId or oi.tempproduct_id=:UserId or p.user_id=:UserId) and oi.orderstatus=:order_type and oi.quantity>0 group by p.order_number  order by oi.id desc",nativeQuery = true)

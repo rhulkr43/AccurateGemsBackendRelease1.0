@@ -2069,4 +2069,18 @@ public ApiResponse getProductActivity(Long id) {
 	apiResponse.setStatus(true);
 	return apiResponse;
 }
+
+public Long MissingIdgenerate(List<Long> ids) {
+   
+    Long expected = 1L;
+
+    for (Long id : ids) {
+        if (!id.equals(expected)) {
+            return expected;
+        }
+        expected++;
+    }
+
+    return expected; // If no gap found
+}
 }

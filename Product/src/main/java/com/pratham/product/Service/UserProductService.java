@@ -722,6 +722,25 @@ User u=user.get();
 	    
 	    return productList;
 	}
+public List<Long> mapTId(String createdBy){
+	return imageRepository.findAll()
+				.stream()
+				.map(Product::getId)
+				.toList();
+	
+}
+	
+public Long generateMissingId(List<Long> ids, String createdBy) {
 
+    Long expected = 1L;
 
+    for (Long id : ids) {
+        if (!id.equals(expected)) {
+            break;
+        }
+        expected++;
+    }
+    
+    return expected;
+}
 }

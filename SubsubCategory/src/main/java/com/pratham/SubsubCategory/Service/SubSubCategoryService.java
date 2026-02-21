@@ -21,7 +21,6 @@ public class SubSubCategoryService {
 		//Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
 		if(subSubCategory.getId()!=0) {
 			Optional<SubSubCategory> subsub=subSubCategoryRepository.findById(subSubCategory.getId());
-			
 			SubSubCategory sub=subsub.get();
 			sub.setCatId(subSubCategory.getCatId());
 			sub.setSubcatId(subSubCategory.getSubcatId());

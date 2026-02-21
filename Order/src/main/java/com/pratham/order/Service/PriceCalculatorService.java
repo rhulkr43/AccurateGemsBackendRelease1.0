@@ -7,10 +7,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
-
+import com.pratham.order.Service.OrderService;
 import com.pratham.order.Entity.Order;
 import com.pratham.order.Entity.OrderItem;
 import com.pratham.order.Entity.OrderPayment;
@@ -42,13 +44,23 @@ public class PriceCalculatorService {
 	@Autowired
 	private OrderPaymentRepository orderPaymentRepository;
 	
+	@Autowired
+	@Lazy
+	private OrderService orderService1;
+	
+	
 	public ApiResponse CreatePayment(OrderPayment  orderPayment) {
 		ApiResponse apiResponse=new ApiResponse();
 		 Map<String,Object> obj=new HashMap<String,Object>();
+		 List<Long> findId=orderPaymentRepository.findAll()
+				 						.stream()
+				 						.map(OrderPayment::getId)
+				 						.collect(Collectors.toList());
 		 List<OrderPayment> list=orderPaymentRepository.getPaymentListByUserIdAndOrderId(orderPayment.getUserId(), orderPayment.getOrderId());
 			 if(list.size()>0) {
 			 OrderPayment newpay1=list.get(list.size()-1);
-			 		   
+			 orderPayment.setId(orderService1.MissingIdgenerate(findId));
+			   
 				    // Convert values safely to BigDecimal
 			 	
 				 	 BigDecimal totalamount = safeStringToBigDecimal(newpay1.getRemaningamount());
@@ -57,7 +69,7 @@ public class PriceCalculatorService {
 						
 					 orderPayment.setPayamount(""+payamount);
 					 orderPayment.setRemaningamount(""+remainingamount);
-				     priceUpdate(orderPayment);
+					  priceUpdate(orderPayment);
 					
 			 orderPaymentRepository.save(orderPayment);
 				
@@ -84,7 +96,8 @@ public class PriceCalculatorService {
 			 apiResponse.setStatus(true);
 			 apiResponse.setMessage("Payment List");
 		 }else {
-			
+			 orderPayment.setId(orderService1.MissingIdgenerate(findId));
+			 
 			 priceUpdate(orderPayment);
 			 
 			 orderPaymentRepository.save(orderPayment);
