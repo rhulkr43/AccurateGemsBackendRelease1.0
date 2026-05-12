@@ -31,6 +31,16 @@ public class OrderItem {
     private String tempadminfineweight;
    private String totalCaratPrice;
    
+   private String certificateNo;
+   
+	public String getCertificateNo() {
+	return certificateNo;
+}
+
+public void setCertificateNo(String certificateNo) {
+	this.certificateNo = certificateNo;
+}
+
 	public String getTempadminfineweight() {
 	return tempadminfineweight;
 }

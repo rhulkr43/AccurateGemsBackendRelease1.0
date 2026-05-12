@@ -762,7 +762,7 @@ public class OrderService {
             if (!orders.isEmpty()) {
                 for (Order order : orders) {
                 	  List<OrderItem> orderItems = order.getOrderItems();
-                    
+                   
                     if (orderItems != null && !orderItems.isEmpty()) {
                         orderItems.forEach((p) -> {
                             Optional<Product> product = productRepository.findById(p.getProductId());
@@ -781,6 +781,7 @@ public class OrderService {
               
               
                 orders.stream().filter((p)->p.getTempadminStatus().equals(status)).toList();
+                
                 object.put("order", orders);
                 apiResponse.setStatus(true);
                 apiResponse.setMessage("orders");
@@ -1152,7 +1153,13 @@ public List<Order> getOrderListFilter(List<Order> orders,Long userId){
     		orderi.setOrderType("Order");
     		orderItemRepository.delete(or);
     	   apiResponse.setStatus(true);
-         
+    	   Optional<Order> orderdataOptional1=orderRepository.findById(Long.parseLong(orderNumber));
+          	if(orderdataOptional1.isPresent()) {
+          		List<OrderItem> items1=orderdataOptional1.get().getOrderItems();
+          		if(items1.size()==0) {
+          			orderRepository.delete(orderdataOptional1.get());
+          		}
+          	}
     		apiResponse.setMessage("deleted");
     		
     	}else {
@@ -1279,7 +1286,10 @@ public List<Order> getOrderListFilter(List<Order> orders,Long userId){
 
         // Recalculate price
         priceCalculatorService.Calculator(orderId, existingItem, existingItem.getUserId());
-
+         
+        //Insert intp te OrderPayment Tab
+       // priceCalculatorService.finalEntryForOrderPaymentDetails(order, existingItem);
+        
         // Create approved item
         OrderItem approvedItem = new OrderItem();
         if (orderItemInput.getCquantity() > 0) {
@@ -1540,6 +1550,9 @@ public List<Order> getOrderListFilter(List<Order> orders,Long userId){
 
         // Create OrderReturn record
         OrderReturn orderReturn = new OrderReturn();
+        List<Long> orderReturnId=orderReturnRepository.findAll()
+        		.stream().map(OrderReturn::getId).collect(Collectors.toList());
+        orderReturn.setId(MissingIdgenerate(orderReturnId));
         orderReturn.setProductId(existingItem.getProductId());
         orderReturn.setUserId(existingItem.getUserId());
         orderReturn.setProductUserId(order.getProductuserId());
@@ -1912,7 +1925,7 @@ System.out.println(orderUser.size());
         	  	}
     		}
     	 	
-    		orderValdiate=pay.get(pay.size()-1);
+    		orderValdiate=pay.get(0);
     	  	System.out.println("orderValdiate"+itemdata.getTempproductId()+"=="+itemdata.getProductuserId());
     	    double remainingAmount = Double.parseDouble(orderValdiate.getRemaningamount());
     	    double remainingFineWeight = Double.parseDouble(orderValdiate.getRemainfineWeight());
@@ -1984,6 +1997,19 @@ long retrunover=orderReturncout.stream().filter((s)->s.getStatus().equals("Pendi
 	apiResponse.setData(object);
 	apiResponse.setStatus(true);
 	return apiResponse;
+}
+
+public ApiResponse paymentDetete(Long paymentId) {
+	ApiResponse apiResponse=new ApiResponse();
+	Map<String,Object> object=new HashMap<String,Object>();
+Optional<OrderPayment> payment=	orderPaymentRepository.findById(paymentId);
+if(payment.isPresent()) {
+	OrderPayment pay=payment.get();
+	orderPaymentRepository.delete(pay);
+	apiResponse.setStatus(true);
+	apiResponse.setMessage("Payment Delete");
+}
+return apiResponse;
 }
 public ApiResponse getQrCodeValidate(Long productId,Long userId) {
 	ApiResponse apiResponse=new ApiResponse();

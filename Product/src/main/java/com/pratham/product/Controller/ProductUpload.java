@@ -564,7 +564,11 @@ public class ProductUpload {
     		   @RequestParam(value = "id", required = false,defaultValue = "0") Long id,
     		   
     		@RequestParam("adminprice") String adminprice,
-    		@RequestParam("gweight") String gweight
+    		@RequestParam("gweight") String gweight,
+    		@RequestParam("stone") String stone,
+    		@RequestParam("stonePrice") String stonePrice,
+    		@RequestParam("solitaire") String solitaire,
+    		@RequestParam("solitairePrice") String solitairePrice
     		
     		)
             throws IOException, WriterException {
@@ -651,7 +655,10 @@ public class ProductUpload {
 				img.setAdminprice(adminprice);
 				img.setItemtype(itemtype);
 				 img.setProductCategoryType("Diamond");
-				 
+				 img.setSolitaire(solitaire);
+				 img.setSolitairePrice(solitairePrice);
+				 img.setStone(stone);
+				 img.setStonePrice(stonePrice);
 				imageRepository.save(img);
 				qrCodeCreate.createProductQrCode(img);
 				 return ResponseEntity.status(HttpStatus.OK)
@@ -701,8 +708,12 @@ public class ProductUpload {
     		@RequestParam("enhancement") String enhancement,
 
     		   @RequestParam(value = "id", required = false,defaultValue = "0") Long id,
-    		@RequestParam("adminprice") String adminprice
-    		
+    		@RequestParam("adminprice") String adminprice,
+    		@RequestParam("stone") String stone,
+    		@RequestParam("stonePrice") String stonePrice,
+    		@RequestParam("solitaire") String solitaire,
+    		@RequestParam("solitairePrice") String solitairePrice
+    	
     		)
             throws IOException {
     	img=new Product();
@@ -756,12 +767,9 @@ public class ProductUpload {
 				img.setPsizevalue(psizevalue);
 				img.setItemtype(itemtype);
 				img.setPtype(cat);
-				
 				img.setCarat(ad);
 				img.setCaratPrice(adless);
-		
-			
-				 Optional<Category> catFilter=	categoryRepository.getCategoryByType(cat.trim());
+				Optional<Category> catFilter=	categoryRepository.getCategoryByType(cat.trim());
 					if(catFilter.isPresent()) {
 						Category catgeroty=catFilter.get();
 						img.setProductCategoryType(catgeroty.getCatType());
@@ -774,6 +782,10 @@ public class ProductUpload {
 				img.setFluorescence(Fluorescence);
 				img.setCreatedBy(user);
 				img.setAdminprice(adminprice);
+				img.setSolitaire(solitaire);
+				 img.setSolitairePrice(solitairePrice);
+				 img.setStone(stone);
+				 img.setStonePrice(stonePrice);
 				imageRepository.save(img);
 				 return ResponseEntity.status(HttpStatus.OK)
 				                .body(img);

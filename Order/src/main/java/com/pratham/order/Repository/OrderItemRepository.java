@@ -28,6 +28,13 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 		       nativeQuery = true)
 		Optional<OrderItem> QrCodeProductHistory(@Param("productId") Long productId,
 		                                         @Param("userId") Long userId);
-	
+	  @Query(value = "SELECT oi.* FROM order_items oi " +
+	            "LEFT JOIN product_order p ON oi.order_id = p.order_id " +
+	            "WHERE oi.order_id NOT IN (SELECT order_id FROM order_payment) " +
+	            "AND oi.user_id = :userId AND oi.orderstatus='final' " +
+	            "AND p.product_user_id = :adminId",
+	            nativeQuery = true)
+	    List<OrderItem> findPendingOrders( Long userId,
+	                                       Long adminId);
 	
 }

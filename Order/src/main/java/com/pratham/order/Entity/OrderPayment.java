@@ -10,8 +10,9 @@ import jakarta.persistence.Transient;
 
 @Entity
 public class OrderPayment {
+	
 	@Id
-    private Long id;
+	private Long id;
 	private String totalamount;
 	private String payamount;
 	private Long orderId;

@@ -14,7 +14,6 @@ import jakarta.persistence.Transient;
 @Table(name = "return_items")
 public class OrderReturn {
 	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
  	private Long productId;
  	private Long orderId;

@@ -135,6 +135,43 @@ private String customerId;
 	@Transient
 	private ShapeDTO shapeObj;
 	
+	private String stone;
+	private String stonePrice;
+	private String solitaire;
+	private String solitairePrice;
+	
+	public String getStone() {
+		return stone;
+	}
+
+	public void setStone(String stone) {
+		this.stone = stone;
+	}
+
+	public String getStonePrice() {
+		return stonePrice;
+	}
+
+	public void setStonePrice(String stonePrice) {
+		this.stonePrice = stonePrice;
+	}
+
+	public String getSolitaire() {
+		return solitaire;
+	}
+
+	public void setSolitaire(String solitaire) {
+		this.solitaire = solitaire;
+	}
+
+	public String getSolitairePrice() {
+		return solitairePrice;
+	}
+
+	public void setSolitairePrice(String solitairePrice) {
+		this.solitairePrice = solitairePrice;
+	}
+
 	@Column(name = "adminorder")
 	private String adminorder;
 	

@@ -2,6 +2,7 @@ package com.pratham.order.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,13 +64,15 @@ public class PriceCalculatorService {
 			   
 				    // Convert values safely to BigDecimal
 			 	
-				 	 BigDecimal totalamount = safeStringToBigDecimal(newpay1.getRemaningamount());
+				 	 BigDecimal totalamount = safeStringToBigDecimal(newpay1.getTotalamount());
 					 BigDecimal payamount = safeStringToBigDecimal(orderPayment.getPayamount());
-					    BigDecimal remainingamount = totalamount.subtract(payamount);
+					  //  BigDecimal remainingamount = totalamount.subtract(payamount);
 						
 					 orderPayment.setPayamount(""+payamount);
-					 orderPayment.setRemaningamount(""+remainingamount);
-					  priceUpdate(orderPayment);
+					 //orderPayment.setRemaningamount(""+remainingamount);
+					 
+					 
+					 priceUpdate(orderPayment);
 					
 			 orderPaymentRepository.save(orderPayment);
 				
@@ -125,48 +128,134 @@ public class PriceCalculatorService {
 	
 		 
 	}
-	
 	public void priceUpdate(OrderPayment orderPayment) {
-			 BigDecimal payweight = safeStringToBigDecimal(orderPayment.getPayfineWeight());
-			BigDecimal totalfinewright = safeStringToBigDecimal(orderPayment.getFineWeight());
-			
-			BigDecimal remaning= totalfinewright.subtract(payweight);
-			
-			if(orderPayment.getFineprice()!="") {
-					orderPayment.setFineWeight("0.000");
-				
-			}
-			
-			orderPayment.setRemainfineWeight(String.valueOf(remaning));		
-			
-			BigDecimal fineprice = safeStringToBigDecimal(orderPayment.getFineprice());
-			BigDecimal totalAmount=safeStringToBigDecimal("");
-			if("".equals(orderPayment.getPayfineWeight()) && !"".equals(orderPayment.getFineprice())) {
-			 totalAmount = totalfinewright
-			        .multiply(fineprice)
-			        .divide(new BigDecimal("10"), 2, RoundingMode.HALF_UP);
-			 orderPayment.setFineWeight(String.valueOf("0"));		
-				
-		}else {
-			 totalAmount = payweight
-			        .multiply(fineprice)
-			        .divide(new BigDecimal("10"), 2, RoundingMode.HALF_UP);
-			 orderPayment.setFineWeight(String.valueOf(remaning));		
-				
-		}
-			
-			BigDecimal totalpay = safeStringToBigDecimal(orderPayment.getTotalamount());
-			BigDecimal payamount = safeStringToBigDecimal(orderPayment.getPayamount());
-			BigDecimal totalAmount1=totalpay.add(totalAmount).subtract(payamount);
-			orderPayment.setTotalamount(String.valueOf(totalAmount1));
-			BigDecimal finalremaningamount =totalAmount1;
-			
-			BigDecimal roundedfinalremaningamount = finalremaningamount.setScale(0, RoundingMode.HALF_UP);
 
-			orderPayment.setRemaningamount(String.valueOf(roundedfinalremaningamount));
-			
+	    // ------------------------------------------------
+	    // GET VALUES
+	    // ------------------------------------------------
+
+	    BigDecimal payWeight =
+	            safeStringToBigDecimal(orderPayment.getPayfineWeight());
+
+	    BigDecimal fineWeight =
+	            safeStringToBigDecimal(orderPayment.getFineWeight());
+
+	    BigDecimal finePrice =
+	            safeStringToBigDecimal(orderPayment.getFineprice());
+
+	    BigDecimal payAmount =
+	            safeStringToBigDecimal(orderPayment.getPayamount());
+
+	    BigDecimal remainingAmount =
+	            safeStringToBigDecimal(orderPayment.getRemaningamount());
+
+	    BigDecimal totalAmount =
+	            safeStringToBigDecimal(orderPayment.getTotalamount());
+
+	    BigDecimal metalAmount = BigDecimal.ZERO;
+
+	    // ------------------------------------------------
+	    // CONDITION 1
+	    // payWeight + finePrice
+	    // ------------------------------------------------
+
+	    if (payWeight.compareTo(BigDecimal.ZERO) > 0
+	            && finePrice.compareTo(BigDecimal.ZERO) > 0) {
+
+	        metalAmount = payWeight
+	                .multiply(finePrice)
+	                .divide(new BigDecimal("10"),
+	                        2,
+	                        RoundingMode.HALF_UP);
+
+	        // remaining fine weight
+	        BigDecimal remainFineWeight =
+	                fineWeight.subtract(payWeight);
+
+	        if (remainFineWeight.compareTo(BigDecimal.ZERO) < 0) {
+	            remainFineWeight = BigDecimal.ZERO;
+	        }
+
+	        orderPayment.setRemainfineWeight(
+	                remainFineWeight
+	                        .setScale(3, RoundingMode.HALF_UP)
+	                        .toString());
+	    }
+
+	    // ------------------------------------------------
+	    // CONDITION 2
+	    // only finePrice available
+	    // total = fineWeight * finePrice
+	    // ------------------------------------------------
+
+	    else if (payWeight.compareTo(BigDecimal.ZERO) >= 0
+	            && finePrice.compareTo(BigDecimal.ZERO) > 0) {
+
+	        metalAmount = fineWeight
+	                .multiply(finePrice)
+	                .divide(new BigDecimal("10"),
+	                        2,
+	                        RoundingMode.HALF_UP);
+
+	        orderPayment.setRemainfineWeight("0.000");
+	    }
+
+	    // ------------------------------------------------
+	    // CONDITION 3
+	    // only payAmount
+	    // ------------------------------------------------
+
+	    else {
+
+	        orderPayment.setRemainfineWeight(
+	                fineWeight
+	                        .setScale(3, RoundingMode.HALF_UP)
+	                        .toString());
+	    }
+
+	    // ------------------------------------------------
+	    // FINAL REMAINING AMOUNT
+	    // ------------------------------------------------
+
+	    BigDecimal updatedRemaining;
+
+	    // if metal amount calculated
+	    if (metalAmount.compareTo(BigDecimal.ZERO) > 0) {
+
+	        updatedRemaining = remainingAmount
+	                .add(metalAmount)
+	                .subtract(payAmount);
+
+	    } else {
+
+	        // only pay amount deduction
+	        updatedRemaining = remainingAmount
+	                .subtract(payAmount);
+	    }
+
+	    if (updatedRemaining.compareTo(BigDecimal.ZERO) < 0) {
+	        updatedRemaining = BigDecimal.ZERO;
+	    }
+
+	    updatedRemaining =
+	            updatedRemaining.setScale(2, RoundingMode.HALF_UP);
+
+	    // ------------------------------------------------
+	    // UPDATE TOTAL AMOUNT
+	    // ------------------------------------------------
+
+	    totalAmount = totalAmount
+	            .add(metalAmount)
+	            .setScale(2, RoundingMode.HALF_UP);
+
+	    // ------------------------------------------------
+	    // SET FINAL VALUES
+	    // ------------------------------------------------
+
+	    orderPayment.setTotalamount(totalAmount.toString());
+
+	    orderPayment.setRemaningamount(updatedRemaining.toString());
 	}
-	
 	public ApiResponse getPaymentListByUserIdAndAdminIdOrder(Long id,Long userid) {
 		Map<String,Object> obj=new HashMap<String,Object>();
 		ApiResponse apiResponse=new ApiResponse();
@@ -214,38 +303,71 @@ public class PriceCalculatorService {
 	{
 	    ApiResponse response = new ApiResponse();
 	    Map<String,Object> obj=new HashMap<String,Object>();
+	    
 	    List<OrderPayment> list=  orderPaymentRepository.getPaymentSummaryByUser(userId, adminId);
-	  for(OrderPayment p:list) {
-		  List<OrderPayment> paysum=orderPaymentRepository.getPaymentListByUserIdAndOrderIdPaymrny(userId, p.getOrderId(), adminId);
-		 	OrderPayment p1=paysum.get(paysum.size()-1);
+
+	    for(OrderPayment p:list) {
+		  List<OrderPayment> paysum=orderPaymentRepository.getPaymentListByUserIdAndOrderIdPaymrnyLast(userId, p.getOrderId(), adminId);
+		 System.out.println("==paysum"+paysum.size());
+		  OrderPayment p1=paysum.get(paysum.size()-1);
+		 	 	p.setTotalamount(paysum.get(0).getTotalamount());
 		  double payamountlist= paysum.stream().mapToDouble(pay->safeToDouble(pay.getPayamount())).sum();
+		  if(p1.getFineprice()!=null || !p1.getFineprice().isEmpty()) {
+			 	 p.setRemaningamount(String.valueOf(p1.getRemaningamount()));
+				
+		  }
+		 Optional<Order> item= orderRepository.findById(p.getOrderId());
+		 if(item.isPresent()) {
+			 p.setOrderNumber(item.get().getOrderNumber());
+		 }
 		  p.setPayamount(""+payamountlist);
-		 p.setRemaningamount(p1.getRemaningamount());
-		double payfinegoldlist= paysum.stream().mapToDouble(pay->safeToDouble(pay.getPayfineWeight())).sum();
-			p.setPayfineWeight(""+payfinegoldlist);
-		long rem=	paysum.stream().filter(x->x.getFineprice()!=null).count();
+
+		 double payfinegoldlist = paysum.stream()
+			        .mapToDouble(pay -> safeToDouble(pay.getPayfineWeight()))
+			        .sum();
+System.out.println("payfinegoldlistpayfinegoldlistpayfinegoldlist"+payfinegoldlist);
+			BigDecimal rounded = BigDecimal.valueOf(payfinegoldlist)
+			        .setScale(4, RoundingMode.HALF_UP);
+
+			p.setPayfineWeight(rounded.toString());
+		 long rem=	paysum.stream().filter(x->x.getFineprice()!=null).count();
 		if(rem>1) {
 			p.setRemainfineWeight("0.0");
 		}
 		
 	  }
+
+	List<OrderItem> orderExisting=orderItemRepository.findPendingOrders(userId,adminId);
+	System.out.println("orderExistingorderExisting"+orderExisting.size());
 	
-	if(list.size()>0) {
-		list.forEach(p->{
-			 Optional<Order> order=orderRepository.findById(p.getOrderId());
-				if(order.isPresent()) {
-					p.setOrderNumber(order.get().getOrderNumber());
-				}
-		 });
+	orderExisting.forEach((o)->{
+		OrderPayment orderP=new OrderPayment();
+		Long id=Long.parseLong(""+list.size())+1;
+		
+		orderP.setId(id);
+		orderP.setAdminId(adminId);
+		orderP.setOrderId(o.getId());
+		orderP.setPayamount("0");
+		orderP.setOrderNumber(o.getOrderNumber());
+		orderP.setRemainfineWeight(o.getFine_weight());
+		orderP.setPayfineWeight("0");
+		orderP.setRemaningamount(""+o.getPrice());
+		orderP.setTempadminId(adminId);
+		orderP.setUserId(userId);
+		orderP.setTotalamount(""+o.getPrice());
+		orderP.setFineWeight(o.getFine_weight());
+		orderP.setPayfineWeight("0");
+		orderP.setFineprice("");
+		list.add(orderP);
+		
+	});
+
+		
 		obj.put("list", list);
 		response.setData(obj);
 		response.setMessage("Payment Found");
 		response.setStatus(true);
-	}else {
-		response.setStatus(false);
-		response.setMessage("Payment Not Found");
-	}
-	    return response;
+	 return response;
 	};
 	public ApiResponse Calculator(Long orderId,OrderItem orderItemId,Long userId) {
 		ApiResponse apiResponse=new ApiResponse();
@@ -331,14 +453,28 @@ public class PriceCalculatorService {
 	    	
 			BigDecimal melting = safeStringToBigDecimal(p.getMini());
 			
-			//carat and carat price cal
+			// Carat calculation
 			BigDecimal carat = safeStringToBigDecimal(p.getCarat());
-			
-	    	BigDecimal caratPrice = safeStringToBigDecimal(p.getCaratPrice());
-	    	BigDecimal totalCaratPrice1=carat.multiply(caratPrice);
-	    	BigDecimal totalCaratPrice=totalCaratPrice1.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
-	    	
-	    	items.setTotalCaratPrice(String.valueOf(totalCaratPrice));
+			BigDecimal caratPrice = safeStringToBigDecimal(p.getCaratPrice());
+
+			BigDecimal totalCaratPrice =
+			        carat.multiply(caratPrice)
+			              .multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
+			// Solitaire calculation
+			BigDecimal soliter = safeStringToBigDecimal(p.getSolitaire());
+			BigDecimal soliterPrice = safeStringToBigDecimal(p.getSolitairePrice());
+
+			BigDecimal totalsoliterPrice =
+			        soliter.multiply(soliterPrice);
+			// Stone price
+			BigDecimal stonePrice =
+			        safeStringToBigDecimal(p.getStonePrice());
+			totalCaratPrice = totalCaratPrice
+			        .add(stonePrice)
+			        .add(totalsoliterPrice);
+
+			items.setTotalCaratPrice(
+			        totalCaratPrice.setScale(2, RoundingMode.HALF_UP).toString());
 	    	
 	      if(p.getItemtype().equals("Per Pice")) {
 	    		BigDecimal quantity=safeStringToBigDecimal(p.getPtypeValue());
@@ -355,6 +491,7 @@ public class PriceCalculatorService {
 	    		netweight=netweight.multiply(perpicprice);
 	    		items.setPerGram(String.valueOf(netweight));
 	    	}
+	    	
 	    	BigDecimal malringfinal = melting.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
 
 	    	BigDecimal totalGoldWeight=netweight.multiply(malringfinal);
@@ -382,8 +519,9 @@ public class PriceCalculatorService {
 		    	BigDecimal usercaratPrice = safeStringToBigDecimal(items.getTotalCaratPrice());
 		    
 		    	// Add all BigDecimal values
-		    	BigDecimal total = usercaratPrice
-		    	                      .add(pergmPrice)
+		    	BigDecimal total = totalCaratPrice
+		    			
+		    						.add(pergmPrice)
 		    	                      .add(perpcPrice)
 		    	                      .setScale(2, RoundingMode.HALF_UP);
 
@@ -395,9 +533,10 @@ public class PriceCalculatorService {
 	    		BigDecimal usercaratPrice = safeStringToBigDecimal(items.getTotalCaratPrice());
 		    	
 		    	// Add all BigDecimal values
-		    	BigDecimal total = usercaratPrice
-		    	                      .add(pergmPrice)
-		    	                      .add(perpcPrice)
+		    	BigDecimal total = totalCaratPrice
+		    			
+		    					.add(pergmPrice)
+		    	                  .add(perpcPrice)
 		    	                      .setScale(2, RoundingMode.HALF_UP);
 
 		    	// Return type double
@@ -630,6 +769,26 @@ public class PriceCalculatorService {
 	        System.err.println("Invalid number format for input: " + numberStr);
 	        return BigDecimal.ZERO; // fallback instead of throwing exception
 	    }
+	}
+	
+	
+	public void finalEntryForOrderPaymentDetails(Order order,OrderItem items) {
+		OrderPayment payment=new OrderPayment();
+		 List<Long> findId=orderPaymentRepository.findAll()
+					.stream()
+					.map(OrderPayment::getId)
+					.collect(Collectors.toList());
+		payment.setId(orderService1.MissingIdgenerate(findId));
+		payment.setOrderId(order.getId());
+		payment.setAdminId(Long.parseLong(items.getTempproductId()));
+		payment.setUserId(items.getUserId());
+		payment.setComment("");
+		payment.setFineprice(null);
+		payment.setFineWeight(items.getFine_weight());
+		payment.setRemainfineWeight(items.getFine_weight());
+		payment.setPayamount(""+items.getPrice());
+		payment.setPay_date(LocalDateTime.now());
+		orderPaymentRepository.save(payment);
 	}
 
 }

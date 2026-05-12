@@ -1,5 +1,6 @@
 package com.pratham.order.Repository;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -36,6 +37,8 @@ public List<Order> findByListProduct1new(@Param("UserId") Long UserId,
     public List<Order> findByListProductDetails(@Param("UserId") Long UserId);
 	
 
-
+	@Query(value = "SELECT p.* FROM `product_order` as p where p.order_number=:orderNo",nativeQuery = true)
+    public Optional<Order> findByOrderNo(@Param("orderNo") Long orderNo);
+	
 }
 

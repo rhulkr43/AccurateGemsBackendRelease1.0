@@ -55,93 +55,96 @@ private PriceCalculatorService priceCalculatorService;
  
 
     @PostMapping
-  public ApiResponse createOrder(@RequestBody ProductResponse response) {
-    	
-    	List<ProductDetails> p=	response.getProduct();
-  
-    	Map<String,Object> orderdaList1=new HashMap<>();
-    	StringJoiner s=new StringJoiner(",");
-    	List<Order> orderList=new ArrayList<>();
-    	ApiResponse apiResponse=new ApiResponse();
-    	Set<String> uniqueAdmin=new HashSet<String>();
-    	
-    	for(ProductDetails p1:p) {
-    		System.out.println(p1.getProductuserId());
-    		uniqueAdmin.add(p1.getProductuserId());
-    	}
-    	
-    	uniqueAdmin.forEach((ord)->{
-    		System.out.println(ord);
-    		List<OrderItem>  orderItemList=new ArrayList<>();
-        	orderItemList.clear();
-        	List<Long> ids = orderRepository.findAllIdsOrdered();
+    public ApiResponse createOrder(@RequestBody ProductResponse response) {
 
-    		Order order1=new Order();
-    		order1.setId(orderService.MissingIdgenerate(ids));
-    		order1.setAddress(response.getOrder().getAddress());
-    		order1.setApprovaldays(response.getOrder().getApprovaldays());
-    		order1.setComment(response.getOrder().getComment());
-    		order1.setFullname(response.getOrder().getFullname());
-    		order1.setOrderType(response.getOrder().getPaymenttype());
-    		order1.setPaymenttype("ByNow");
-    		order1.setOrderType(response.getOrder().getOrderType());
-    		order1.setPhoneNumber(response.getOrder().getPhoneNumber());
-    		order1.setProductuserId(response.getOrder().getProductuserId());
-    		order1.setUserId(response.getOrder().getUserId());
-    		p.forEach((orderitem)->{
-    			List<Long> itemfetch = orderItemRepository.findAll()
-    			        .stream()
-    			        .map(OrderItem::getId)
-    			        .collect(Collectors.toList());
-    			System.out.println(orderitem.getProductuserId()+"=="+ord);
-    			if(orderitem.getProductuserId().equals(ord)) {
-    				 OrderItem orderit=new OrderItem();
-    				 orderit.setId(orderService.MissingIdgenerate(itemfetch));
-    				orderit.setPrice(0);
-    				orderit.setProductId(orderitem.getProductId());
-    				orderit.setQuantity(orderitem.getQuantity());
-    				orderit.setUserId(response.getOrder().getUserId());
-    				orderit.setProductName(orderitem.getProductName());
-    				orderit.setAppoved_date(LocalDateTime.now());
-    				orderit.setTempproductId(orderitem.getTempProductId());
-    				orderit.setOrderstatus(response.getOrder().getOrderType());
-    				orderit.setDate_return(LocalDateTime.now());
-    				orderit.setOrderNumber(order1.getOrderNumber());
-    				orderit.setOrder(order1);
-    				 orderItemList.add(orderit);
-    				    
-    				order1.setProductuserId(Long.parseLong(ord));
-    				Optional<Cart> cartdelete=cartRepository.getCartByUserIdDelete(Long.parseLong(""+orderitem.getUserId()), Long.parseLong(""+orderitem.getProductId()));
-        			if(cartdelete.isPresent()) {
-        					cartRepository.delete(cartdelete.get());
-        		
-        			}
-    		
-    			}
-    			order1.setOrderItems(orderItemList);
-    			order1.setApprovaldays(response.getOrder().getApprovaldays());
-    			order1.setApproverComment(response.getOrder().getComment());
-//    			if(orderitem.getProductuserId().equals(ord)) {
-//    				
+        List<ProductDetails> p = response.getProduct();
 
-//    			}
-    		
-    				//System.out.println("Order: " + order1.getUserId()+"=="+order1.getOrderItems().size());
-    			
-    		});
-    		order1.setTempproductId(order1.getOrderItems().get(0).getTempproductId());
-    		Order orderl=orderService.createOrder(order1);
-    		   
-    		s.add(orderl.getOrderNumber());
-    	
-    	});
-    		
-    	orderdaList1.put("order", s);
-    	
-    	apiResponse.setStatus(true);
-    	
-		return apiResponse;
-    	
+        Map<String, Object> orderdaList1 = new HashMap<>();
+        StringJoiner s = new StringJoiner(",");
+
+        ApiResponse apiResponse = new ApiResponse();
+        Set<String> uniqueAdmin = new HashSet<>();
+
+        for (ProductDetails p1 : p) {
+            uniqueAdmin.add(p1.getProductuserId());
+        }
+
+        uniqueAdmin.forEach((ord) -> {
+
+            List<OrderItem> orderItemList = new ArrayList<>();
+
+            List<Long> ids = orderRepository.findAllIdsOrdered();
+
+            Order order1 = new Order();
+            order1.setId(orderService.MissingIdgenerate(ids));
+
+            order1.setAddress(response.getOrder().getAddress());
+            order1.setApprovaldays(response.getOrder().getApprovaldays());
+            order1.setComment(response.getOrder().getComment());
+            order1.setFullname(response.getOrder().getFullname());
+            order1.setPaymenttype("ByNow");
+            order1.setOrderType(response.getOrder().getOrderType());
+            order1.setPhoneNumber(response.getOrder().getPhoneNumber());
+            order1.setUserId(response.getOrder().getUserId());
+            order1.setProductuserId(Long.parseLong(ord));
+
+            // fetch existing ids
+            List<Long> itemfetch = orderItemRepository.findAll()
+                    .stream()
+                    .map(OrderItem::getId)
+                    .collect(Collectors.toList());
+
+            Long orderItemId = orderService.MissingIdgenerate(itemfetch);
+
+            for (ProductDetails orderitem : p) {
+
+                if (orderitem.getProductuserId().equals(ord)) {
+
+                    OrderItem orderit = new OrderItem();
+
+                    orderit.setId(orderItemId++);  // ✅ increment correctly
+
+                    orderit.setPrice(0);
+                    orderit.setProductId(orderitem.getProductId());
+                    orderit.setQuantity(orderitem.getQuantity());
+                    orderit.setUserId(response.getOrder().getUserId());
+                    orderit.setProductName(orderitem.getProductName());
+                    orderit.setAppoved_date(LocalDateTime.now());
+                    orderit.setTempproductId(orderitem.getTempProductId());
+                    orderit.setOrderstatus(response.getOrder().getOrderType());
+                    orderit.setDate_return(LocalDateTime.now());
+                    orderit.setOrderNumber(order1.getOrderNumber());
+                    orderit.setOrder(order1);
+
+                    orderItemList.add(orderit);
+
+                    Optional<Cart> cartdelete = cartRepository.getCartByUserIdDelete(
+                            Long.parseLong("" + orderitem.getUserId()),
+                            Long.parseLong("" + orderitem.getProductId()));
+
+                    cartdelete.ifPresent(cartRepository::delete);
+                }
+            }
+
+            order1.setOrderItems(orderItemList);
+            order1.setApproverComment(response.getOrder().getComment());
+
+            if (!orderItemList.isEmpty()) {
+                order1.setTempproductId(orderItemList.get(0).getTempproductId());
+            }
+
+            Order orderl = orderService.createOrder(order1);
+
+            s.add(orderl.getOrderNumber());
+
+        });
+
+        orderdaList1.put("order", s.toString());
+
+        apiResponse.setStatus(true);
+        apiResponse.setData(orderdaList1);
+
+        return apiResponse;
     }
     
 
@@ -289,5 +292,9 @@ public boolean product(@PathVariable Long id,@PathVariable int newquantity) {
  @GetMapping("/QrCodeValidate/{productId}/{userId}")
  public ApiResponse getQrCodeValidate(@PathVariable("productId") Long productId,@PathVariable("userId") Long userId) {
 	 return orderService.getQrCodeValidate(productId,userId);
+ }
+ @GetMapping("/paymentDetete/{paymentId}")
+ public ApiResponse paymentDetete(@PathVariable("paymentId") Long paymentId) {
+	 return orderService.paymentDetete(paymentId);
  }
 }
