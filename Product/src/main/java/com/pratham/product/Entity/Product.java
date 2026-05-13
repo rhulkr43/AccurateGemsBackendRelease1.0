@@ -63,7 +63,8 @@ private String customerId;
 	
 	@Column(name = "ad")
 	private String ad;
-	
+	@Column(name = "stone_admin_price")
+	private String solitaireAdminPrice;
 	@Column(name = "mini")
 	private String mini;
 	@Column(name = "miniless")
@@ -179,6 +180,14 @@ private String customerId;
 	@Transient
 	private String tempadminprice;
 
+
+	public String getSolitaireAdminPrice() {
+		return solitaireAdminPrice;
+	}
+
+	public void setSolitaireAdminPrice(String solitaireAdminPrice) {
+		this.solitaireAdminPrice = solitaireAdminPrice;
+	}
 
 	public String getTempadminprice() {
 		return tempadminprice;

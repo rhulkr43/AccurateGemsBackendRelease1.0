@@ -9,6 +9,9 @@
 		<item key="isRegEx" value="false"/>
 		<list key="findhistory">
 			<item value="diamond"/>
+			<item value="solitaireAdminPrice"/>
+			<item value="adminPrice"/>
+			<item value="soli"/>
 			<item value="priceUpdate"/>
 			<item value="Price"/>
 			<item value="Price "/>
@@ -20,9 +23,6 @@
 			<item value="orderdelete"/>
 			<item value="/user"/>
 			<item value="user"/>
-			<item value="userfil"/>
-			<item value="[Window Title]"/>
-			<item value="deletefromorderItems"/>
 		</list>
 		<list key="replacehistory">
 			<item value="//@Column"/>

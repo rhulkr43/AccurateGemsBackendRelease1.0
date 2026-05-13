@@ -568,7 +568,8 @@ public class ProductUpload {
     		@RequestParam("stone") String stone,
     		@RequestParam("stonePrice") String stonePrice,
     		@RequestParam("solitaire") String solitaire,
-    		@RequestParam("solitairePrice") String solitairePrice
+    		@RequestParam("solitairePrice") String solitairePrice,
+			@RequestParam("solitaireAdminPrice") String solitaireAdminPrice
     		
     		)
             throws IOException, WriterException {
@@ -712,8 +713,9 @@ public class ProductUpload {
     		@RequestParam("stone") String stone,
     		@RequestParam("stonePrice") String stonePrice,
     		@RequestParam("solitaire") String solitaire,
-    		@RequestParam("solitairePrice") String solitairePrice
-    	
+    		@RequestParam("solitairePrice") String solitairePrice,
+    		@RequestParam("solitaireAdminPrice") String solitaireAdminPrice
+    		
     		)
             throws IOException {
     	img=new Product();
@@ -786,6 +788,7 @@ public class ProductUpload {
 				 img.setSolitairePrice(solitairePrice);
 				 img.setStone(stone);
 				 img.setStonePrice(stonePrice);
+				 img.setSolitaireAdminPrice(solitaireAdminPrice);
 				imageRepository.save(img);
 				 return ResponseEntity.status(HttpStatus.OK)
 				                .body(img);
