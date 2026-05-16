@@ -27,7 +27,6 @@
     <fullyQualifiedTypeName name="com.pratham.order.Service.PaymentListService"/>
     <fullyQualifiedTypeName name="com.pratham.order.Response.ApiResponse"/>
     <fullyQualifiedTypeName name="java.math.BigDecimal"/>
-    <fullyQualifiedTypeName name="com.pratham.order.Entity.Order"/>
     <fullyQualifiedTypeName name="com.pratham.product.Entity.Supiler"/>
     <fullyQualifiedTypeName name="com.pratham.order.Entity.OrderItem"/>
     <fullyQualifiedTypeName name="com.pratham.order.Repository.OrderItemRepository"/>
@@ -60,4 +59,5 @@
     <fullyQualifiedTypeName name="com.advance.repository.OrderPaymentRepository"/>
     <fullyQualifiedTypeName name="com.pratham.order.Repository.OrderRepository"/>
     <fullyQualifiedTypeName name="com.pratham.order.Entity.OrderPayment"/>
+    <fullyQualifiedTypeName name="com.pratham.order.Entity.Order"/>
 </qualifiedTypeNameHistroy>
