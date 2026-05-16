@@ -559,6 +559,10 @@ System.out.println("payfinegoldlistpayfinegoldlistpayfinegoldlist"+payfinegoldli
 			BigDecimal netweight = safeStringToBigDecimal(p.getNetweight());
 			BigDecimal melting = safeStringToBigDecimal(p.getMukhi());
 			
+			
+			
+			
+			
 			if(p.getItemtype().equals("Per Pice")) {
 	    		BigDecimal quantity=safeStringToBigDecimal(p.getPtypeValue());
 	    		BigDecimal perpicprice=quantity.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
@@ -631,17 +635,22 @@ System.out.println("payfinegoldlistpayfinegoldlistpayfinegoldlist"+payfinegoldli
 		}
 		
 	public void UserPriceCalculator(Product p, OrderItem items, Order order) {
-			
+		BigDecimal ExtraExpense = safeStringToBigDecimal(p.getExpance());
+        
     		BigDecimal tempCaratPrice = safeStringToBigDecimal(p.getAdminprice());
     		BigDecimal tempCaratPriceuser = safeStringToBigDecimal(p.getItemtype());
-        	BigDecimal tempCaratPricewithQuantity =tempCaratPrice.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
-    		
+        	BigDecimal tempCaratPricewithQuantity =tempCaratPrice
+        			.add(ExtraExpense)
+        			.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
+            
     		BigDecimal totalCaratPricefinal =
     		        tempCaratPricewithQuantity
     		                .setScale(2, RoundingMode.HALF_UP);
     		double finalValue = totalCaratPricefinal.doubleValue();
     		items.setTempadminprice(String.valueOf(finalValue));
-    		BigDecimal tempCaratPricewithQuantityusermain =tempCaratPriceuser.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
+    		BigDecimal tempCaratPricewithQuantityusermain =tempCaratPriceuser
+    				.add(ExtraExpense)
+    				.multiply(safeStringToBigDecimal(String.valueOf(items.getQuantity())));
         	 BigDecimal totalCaratPricefinalUser =
     				 tempCaratPricewithQuantityusermain
      		              .setScale(2, RoundingMode.HALF_UP);

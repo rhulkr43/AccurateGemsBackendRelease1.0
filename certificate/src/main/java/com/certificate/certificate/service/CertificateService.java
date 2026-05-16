@@ -22,6 +22,7 @@ import java.net.URL;
 import com.certificate.certificate.Repository.CertificateRepository;
 import com.certificate.certificate.Repository.OrderItemRepository;
 import com.certificate.certificate.Repository.ProductRepository;
+import com.certificate.certificate.Repository.ShapeRepository;
 import com.certificate.certificate.Repository.SubSubCategoryRepository;
 import com.certificate.certificate.Response.ApiResponse;
 import com.certificate.certificate.dto.CertificateRequest;
@@ -29,6 +30,7 @@ import com.certificate.certificate.dto.SubSubCategory;
 import com.certificate.certificate.entity.Certicate;
 import com.certificate.certificate.entity.OrderItem;
 import com.certificate.certificate.entity.Product;
+import com.certificate.certificate.entity.Shape;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
@@ -52,7 +54,8 @@ public class CertificateService {
 	@Autowired
 	private CertificateRepository certificateRepository;
 	
-	
+	@Autowired
+	private ShapeRepository shapeRepository;
 	
 	public static byte[] convertImageToBytes(String imageUrl) throws IOException {
 
@@ -77,9 +80,17 @@ public class CertificateService {
 		Optional<Product> product=productRepository.findById(request.getProductId());
 		if(product.isPresent()) {
 			Product p=product.get();
+			if(p.getShape()!=null) {
+			Optional<Shape> p1=	shapeRepository.findById(Long.parseLong(p.getShape()));
+			if(p1.isPresent()) {
+				Shape shape=p1.get();
+				p.setShape(shape.getName());
+			}
+			}
 			data.put("productName", p.getProductname());
 			data.put("mmsize", p.getMmsize());
 			data.put("enhancement", p.getEnhancement());
+			
 			createProductQrCode(p,cer);
 			Optional<SubSubCategory> subcat=subCategoryRepository.getCat(p.getCat(),p.getCat1(),p.getCat2());
 			
@@ -118,8 +129,9 @@ public class CertificateService {
 				data.put("Color", p.getKalamaniless());
 				data.put("Cut", p.getCut());
 				data.put("Shape", p.getShape());
-				
 				data.put("Carat", p.getCarat());
+				data.put("Solitaire", p.getSolitaire());
+				data.put("Stone", p.getStone());
 				data.put("Diamond Pcs", p.getExpanceless());
 				data.put("Mm Size", p.getMmsize());
 				data.put(p.getPsize(), p.getPsizevalue());
